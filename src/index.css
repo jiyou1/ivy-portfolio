@@ -205,6 +205,15 @@ html {
   .view-work:hover { background-color: var(--color-st-info); }
   .view-work:hover svg { animation: arrow-dip 900ms var(--ease-in-out) infinite; }
 }
+@media (prefers-reduced-motion: no-preference) {
+  a:focus-visible .download-arrow { animation: download-arrow-roll 440ms var(--ease-in-out); }
+}
+@media (any-hover: hover) and (prefers-reduced-motion: no-preference) {
+  a:hover .download-arrow { animation: download-arrow-roll 440ms var(--ease-in-out); }
+}
+@keyframes download-arrow-roll {
+  to { transform: translateY(10px); }
+}
 @keyframes arrow-dip {
   0%, 100% { transform: translateY(0); }
   50% { transform: translateY(3px); }

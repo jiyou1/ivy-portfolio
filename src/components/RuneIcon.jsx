@@ -1,3 +1,4 @@
+import { useId } from "react";
 import { buildSvg } from "runeicons";
 
 /* RuneIcons wrapper (framework-free package; the React one needs React 19).
@@ -17,6 +18,7 @@ const HUES = {
 };
 
 export default function RuneIcon({ id, size = 20, hue = "sky", on = "light", className = "" }) {
+  const instanceId = useId();
   const glass = id.startsWith("glass-");
   let svg = buildSvg(id, glass ? "glass" : "duotone", size);
   if (!svg) return null;
@@ -30,6 +32,21 @@ export default function RuneIcon({ id, size = 20, hue = "sky", on = "light", cla
     svg = svg
       .replaceAll("#DDDDDD", "currentColor")
       .replaceAll("#A4A5A6", "color-mix(in oklab, currentColor 55%, transparent)");
+  }
+  if (id === "glass-file-download") {
+    // Scope fragment IDs to each icon and clip both arrow strokes in the 24-unit viewBox.
+    const prefix = `download-${instanceId}`;
+    const clipId = `${prefix}-arrow-window`;
+    svg = svg
+      .replaceAll("glass-file-download--", `${prefix}-`)
+      .replace("<defs>", `<defs><clipPath id="${clipId}" clipPathUnits="userSpaceOnUse">
+        <rect x="8.5" y="11.5" width="8" height="10" />
+      </clipPath>`)
+      .replace(/<path d="M12(?:\.5 14| 13\.75)V[^"]*"[^>]*\/>/g, (path) =>
+        `<g clip-path="url(#${clipId})">
+          <g class="download-arrow">${path}<g transform="translate(0 -10)">${path}</g></g>
+        </g>`
+      );
   }
   return (
     <span

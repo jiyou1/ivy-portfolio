@@ -3,7 +3,7 @@ import { useEffect, useRef } from "react";
 /* Fixed background layer (never cuts off between sections), back to front:
    1. mesh clouds — each one a multi-color gradient so hues shift inside the
       cloud, hugging the corners so content sits on calm paper
-   2. a particle field of four-point stars in the stickers' colors
+   2. four-point stars in the stickers' colors, with an occasional shooting star
    3. film grain, strong enough to read as texture (ties to the stickers) */
 const P = "var(--color-mesh-peach)";
 const B = "var(--color-mesh-butter)";
@@ -22,6 +22,8 @@ const CLOUDS = [
 // vibrant colors sampled from the textured sticker files
 const STAR_COLORS = ["#ef7a5b", "#e79e4e", "#d05aa3", "#6a77d9", "#5c8ddc", "#9f60c1"];
 const STAR_COUNT = 64;
+const FIRST_SHOT_DELAY = 2.8; // seconds of visible animation
+const SHOT_DURATION = 0.9;
 
 /* Stars as particles with simple physics. Each one carries a velocity and
    mass (bigger stars are heavier). Forces per frame:
@@ -48,8 +50,10 @@ function StarField() {
   useEffect(() => {
     const canvas = ref.current;
     const ctx = canvas.getContext("2d");
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
     let w = 0, h = 0, raf = 0, last = 0;
+    let untilNextShot = FIRST_SHOT_DELAY;
+    let shootingStar = null;
     const mouse = { x: -9999, y: -9999 };
     let lastScroll = window.scrollY, scrolled = 0; // px scrolled since the last frame
 
@@ -57,19 +61,24 @@ function StarField() {
     let seed = 7;
     const rnd = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
 
-    const stars = Array.from({ length: STAR_COUNT }, (_, i) => ({
-      x: rnd(), y: rnd(), // 0..1, scaled to the viewport
-      r: 3 + rnd() * 9,
-      speed: 6 + rnd() * 14, // px per second
-      heading: rnd() * Math.PI * 2,
-      turn: (rnd() - 0.5) * 0.5, // radians per second: the arc
-      spin: (rnd() - 0.5) * 0.6,
-      rot: rnd() * Math.PI,
-      phase: rnd() * Math.PI * 2,
-      twinkle: 0.6 + rnd() * 1.2,
-      color: STAR_COLORS[i % STAR_COLORS.length],
-      vx: 0, vy: 0,
-    }));
+    const stars = Array.from({ length: STAR_COUNT }, (_, i) => {
+      const x = rnd(), y = rnd(); // 0..1, scaled to the viewport
+      const size = rnd();
+      return {
+        x, y,
+        radius: (3 + size * 9) * 0.9,
+        mass: 0.5 + size * 1.5,
+        speed: 6 + rnd() * 14, // px per second
+        heading: rnd() * Math.PI * 2,
+        turn: (rnd() - 0.5) * 0.5, // radians per second: the arc
+        spin: (rnd() - 0.5) * 0.6,
+        rot: rnd() * Math.PI,
+        phase: rnd() * Math.PI * 2,
+        twinkle: 0.6 + rnd() * 1.2,
+        color: STAR_COLORS[i % STAR_COLORS.length],
+        vx: 0, vy: 0,
+      };
+    });
 
     const star = (x, y, r, rot) => {
       ctx.save();
@@ -85,13 +94,54 @@ function StarField() {
       ctx.restore();
     };
 
+    const startShootingStar = () => {
+      const fromRight = rnd() < 0.5;
+      const inset = 0.08 + rnd() * 0.12;
+      const angle = 0.35 + rnd() * 0.22;
+      return {
+        age: 0,
+        x: fromRight ? 1 - inset : inset,
+        y: 0.12 + rnd() * 0.4,
+        dx: Math.cos(angle) * (fromRight ? -1 : 1),
+        dy: Math.sin(angle),
+        reach: 0.35 + rnd() * 0.09,
+        color: STAR_COLORS[Math.floor(rnd() * STAR_COLORS.length)],
+      };
+    };
+
+    const drawShootingStar = ({ age, x, y, dx, dy, reach, color }) => {
+      const progress = age / SHOT_DURATION;
+      const distance = Math.min(w * reach, h * 0.62, 420);
+      const travel = distance * progress;
+      const trail = Math.min(travel, distance * 0.5, 105);
+      const headX = x * w + dx * travel;
+      const headY = y * h + dy * travel;
+      const tailX = headX - dx * trail;
+      const tailY = headY - dy * trail;
+      const glow = ctx.createLinearGradient(tailX, tailY, headX, headY);
+      glow.addColorStop(0, "transparent");
+      glow.addColorStop(1, color);
+
+      ctx.globalAlpha = 0.9 * Math.min(progress / 0.16, (1 - progress) / 0.4, 1);
+      ctx.fillStyle = glow;
+      ctx.beginPath();
+      ctx.moveTo(tailX, tailY);
+      ctx.lineTo(headX - dy * 1.1, headY + dx * 1.1);
+      ctx.lineTo(headX + dy * 1.1, headY - dx * 1.1);
+      ctx.fill();
+
+      ctx.fillStyle = color;
+      star(headX, headY, 3.2, Math.atan2(dy, dx));
+    };
+
     const draw = (t) => {
       ctx.clearRect(0, 0, w, h);
       for (const s of stars) {
         ctx.globalAlpha = 0.45 + 0.4 * (0.5 + 0.5 * Math.sin(t * s.twinkle + s.phase));
         ctx.fillStyle = s.color;
-        star(s.x * w, s.y * h, s.r, s.rot);
+        star(s.x * w, s.y * h, s.radius, s.rot);
       }
+      if (shootingStar) drawShootingStar(shootingStar);
       ctx.globalAlpha = 1;
     };
 
@@ -102,7 +152,7 @@ function StarField() {
       canvas.width = w * dpr;
       canvas.height = h * dpr;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      if (reduce) draw(0);
+      if (reducedMotion.matches) draw(0);
     };
 
     const tick = (now) => {
@@ -114,7 +164,6 @@ function StarField() {
         s.heading += s.turn * dt;
         s.rot += s.spin * dt;
         let x = s.x * w, y = s.y * h;
-        const mass = s.r / 6;
 
         // cruise: ease toward the star's own wandering velocity
         s.vx += (Math.cos(s.heading) * s.speed - s.vx) * 1.6 * dt;
@@ -126,14 +175,14 @@ function StarField() {
         if (d2 < REPEL_RADIUS * REPEL_RADIUS && d2 > 1) {
           const d = Math.sqrt(d2);
           const k = 1 - d / REPEL_RADIUS;
-          const f = (k * k * REPEL_FORCE) / mass;
+          const f = (k * k * REPEL_FORCE) / s.mass;
           s.vx += (dx / d) * f * dt;
           s.vy += (dy / d) * f * dt;
           s.rot += k * 6 * dt; // a shove also spins it
         }
 
         // scroll: an impulse on velocity, so the star keeps its momentum
-        if (push) s.vy = Math.max(-MAX_CARRY, Math.min(MAX_CARRY, s.vy - push / mass));
+        if (push) s.vy = Math.max(-MAX_CARRY, Math.min(MAX_CARRY, s.vy - push / s.mass));
 
         x += s.vx * dt;
         y += s.vy * dt;
@@ -142,6 +191,16 @@ function StarField() {
         if (y < -20) y = h + 20; else if (y > h + 20) y = -20;
         s.x = x / w;
         s.y = y / h;
+      }
+
+      untilNextShot -= dt;
+      if (untilNextShot <= 0) {
+        shootingStar = startShootingStar();
+        untilNextShot = 7 + rnd() * 5;
+      }
+      if (shootingStar) {
+        shootingStar.age += dt;
+        if (shootingStar.age >= SHOT_DURATION) shootingStar = null;
       }
       draw(now / 1000);
       raf = requestAnimationFrame(tick);
@@ -155,22 +214,30 @@ function StarField() {
     };
     const onVis = () => {
       cancelAnimationFrame(raf);
-      if (!document.hidden && !reduce) {
+      if (!document.hidden && !reducedMotion.matches) {
+        lastScroll = window.scrollY;
+        scrolled = 0;
         last = performance.now();
         raf = requestAnimationFrame(tick);
       }
     };
+    const onMotionChange = () => {
+      if (reducedMotion.matches) {
+        shootingStar = null;
+        untilNextShot = FIRST_SHOT_DELAY;
+        draw(0);
+      }
+      onVis();
+    };
 
     resize();
     window.addEventListener("resize", resize);
-    if (!reduce) {
-      window.addEventListener("pointermove", onMove, { passive: true });
-      document.addEventListener("pointerleave", onLeave);
-      document.addEventListener("visibilitychange", onVis);
-      window.addEventListener("scroll", onScroll, { passive: true });
-      last = performance.now();
-      raf = requestAnimationFrame(tick);
-    }
+    window.addEventListener("pointermove", onMove, { passive: true });
+    document.addEventListener("pointerleave", onLeave);
+    document.addEventListener("visibilitychange", onVis);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    reducedMotion.addEventListener("change", onMotionChange);
+    onVis();
     return () => {
       cancelAnimationFrame(raf);
       window.removeEventListener("resize", resize);
@@ -178,6 +245,7 @@ function StarField() {
       document.removeEventListener("pointerleave", onLeave);
       document.removeEventListener("visibilitychange", onVis);
       window.removeEventListener("scroll", onScroll);
+      reducedMotion.removeEventListener("change", onMotionChange);
     };
   }, []);
 
