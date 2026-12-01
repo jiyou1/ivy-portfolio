@@ -1,8 +1,7 @@
 import { useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import SectionLabel from "./SectionLabel";
-import RuneIcon from "./RuneIcon";
-import { SKILLS } from "../data/skills";
+import { SKILL_ROWS } from "../data/skills";
 import { BIO } from "../data/site";
 
 /* Polaroid stack that fans out on hover AND lets you grab and drag each card.
@@ -10,9 +9,9 @@ import { BIO } from "../data/site";
    the OUTER layer owns the hover-fan (x/y from the `fan` variant), the INNER
    layer owns `drag`. Grabbing a card lifts it to the front. */
 const PHOTOS = [
-  { src: "/polaroid3.jpg", rotate: -9, x: 0, y: 60, fan: { rotate: -16, x: -56, y: 36 } },
-  { src: "/polaroid2.jpg", rotate: 8, x: 120, y: 40, fan: { rotate: 16, x: 186, y: 16 } },
-  { src: "/polaroid1.jpg", rotate: -2, x: 60, y: 100, fan: { rotate: 0, x: 64, y: 120 } },
+  { src: "/polaroid3.jpg", rotate: -7, x: "7%", y: "8%", fan: { rotate: -10, x: "1%", y: "3%" } },
+  { src: "/polaroid2.jpg", rotate: 7, x: "119%", y: "3%", fan: { rotate: 10, x: "124%", y: "0%" } },
+  { src: "/polaroid1.jpg", rotate: -3, x: "62%", y: "95%", fan: { rotate: 0, x: "62%", y: "101%" } },
 ];
 
 function Polaroid({ photo, z, reduce, onLift }) {
@@ -26,6 +25,7 @@ function Polaroid({ photo, z, reduce, onLift }) {
       }}
       transition={{ type: "spring", stiffness: 220, damping: 16 }}
       style={{ position: "absolute", left: 0, top: 0, zIndex: z }}
+      className="w-[43%]"
     >
       <motion.div
         // drag layer: independent transform, so moving a card doesn't cancel the fan
@@ -37,7 +37,7 @@ function Polaroid({ photo, z, reduce, onLift }) {
         whileHover={reduce ? undefined : { scale: 1.03 }}
         whileDrag={{ scale: 1.05 }}
         style={{ cursor: "grab" }}
-        className="w-[200px] touch-none rounded-md bg-white p-3 pb-14 shadow-[0_16px_30px_rgba(26,46,102,0.22)] active:cursor-grabbing sm:w-[232px]"
+        className="w-full touch-none rounded-md bg-white p-2 pb-[17%] shadow-[0_16px_30px_rgba(26,46,102,0.22)] active:cursor-grabbing sm:p-3 sm:pb-[17%]"
       >
         <div className="aspect-square w-full overflow-hidden rounded-[3px] bg-imgbg">
           <img
@@ -72,7 +72,7 @@ function Polaroids() {
       animate="rest"
       whileHover={reduce ? undefined : "fan"}
       whileTap={reduce ? undefined : "fan"}
-      className="relative mx-auto h-[420px] w-[340px] shrink-0 sm:w-[420px] lg:mx-0"
+      className="relative mx-auto aspect-square w-full max-w-[420px] shrink-0 lg:mx-0"
       aria-label="Photos of Ivy (hover to fan out, drag to rearrange)"
     >
       {PHOTOS.map((p, i) => (
@@ -82,11 +82,6 @@ function Polaroids() {
   );
 }
 
-const SKILL_GROUPS = [
-  ["Design", "glass-pencil", "pink", SKILLS.design],
-  ["Research", "glass-magnifying-glass-2", "sky", SKILLS.research],
-  ["Frontend", "glass-code", "mint", SKILLS.frontend],
-];
 
 /* Two columns from the top of the section: eyebrow, statement, copy and
    skills on the shared left edge; the photo stack sits beside the headline on
@@ -98,37 +93,34 @@ export default function About() {
       <div className="grid grid-cols-1 items-start gap-16 lg:grid-cols-[minmax(0,1fr)_420px]">
         <div>
           <SectionLabel icon="glass-circle-person" hue="grape">About me</SectionLabel>
-          <h2 className="mt-4 text-[2.25rem] font-normal leading-[1.1] sm:text-[3.5rem]">{lead}</h2>
+          <h2 className="mt-4 text-section-title font-normal leading-[1.15]">{lead}</h2>
 
-          {rest.map((p) => (
-            <p key={p.slice(0, 24)} className="mt-8 max-w-[65ch] text-[1.25rem] leading-[1.6] text-ink/80">
-              {/* each sentence starts on its own line */}
-              {p.match(/[^.]+\./g).map((sentence) => (
-                <span key={sentence} className="block">
-                  {sentence.trim()}
-                </span>
-              ))}
-            </p>
-          ))}
+          <div className="mt-4 max-w-[65ch] space-y-4 text-body leading-[1.6] text-ink/80">
+            {rest.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
+          </div>
 
-          {/* skills: 3 columns, each under a real heading */}
-          <div className="mt-12 grid max-w-[65ch] grid-cols-1 gap-8 sm:grid-cols-3">
-            {SKILL_GROUPS.map(([group, icon, hue, items]) => (
-              <div key={group}>
-                <h3 className="inline-flex items-center gap-2 text-[1.25rem] font-normal">
-                  <RuneIcon id={icon} size={24} hue={hue} />
-                  {group}
-                </h3>
-                <ul className="mt-4">
-                  {items.map((t) => (
-                    <li key={t} className="text-body leading-[1.8] text-ink">
-                      {t}
-                    </li>
-                  ))}
-                </ul>
+          <dl className="mt-12 grid gap-4">
+            {SKILL_ROWS.map(([group, items]) => (
+              <div key={group} className="grid items-start gap-2 sm:grid-cols-[5.5rem_minmax(0,1fr)]">
+                <dt className="text-meta font-semibold uppercase tracking-[-0.02em] text-grayt sm:pt-3.5">{group}</dt>
+                <dd>
+                  <ul className="flex flex-wrap gap-2">
+                    {items.map(([label, Icon]) => (
+                      <li key={label} className="max-w-full">
+                        <a
+                          href="#projects"
+                          className="press inline-flex min-h-11 items-center gap-2 rounded-full border border-rule bg-white px-3.5 py-2 text-caption text-ink hover:border-ink"
+                        >
+                          <Icon aria-hidden="true" width={16} height={16} className="shrink-0 text-grayt" />
+                          {label}
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </dd>
               </div>
             ))}
-          </div>
+          </dl>
         </div>
 
         <Polaroids />

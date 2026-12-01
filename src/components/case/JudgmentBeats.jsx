@@ -16,7 +16,7 @@ export default function JudgmentBeats({ beats = [] }) {
           <span className="pt-0.5 text-label font-medium text-blue-text">
             {b.k}
           </span>
-          <p className="m-0 text-label leading-[1.65] text-prose">{b.p}</p>
+          <p className="m-0 text-body leading-[1.65] text-prose">{b.p}</p>
         </div>
       ))}
     </div>

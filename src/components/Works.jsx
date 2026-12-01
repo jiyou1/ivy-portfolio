@@ -11,7 +11,7 @@ import {
 import { Eye } from "iconoir-react";
 import RuneIcon from "./RuneIcon";
 import SectionLabel from "./SectionLabel";
-import { HOME_PROJECTS } from "../data/projects";
+import { SELECTED_WORK } from "../data/projects";
 import usePauseOffscreen from "../hooks/usePauseOffscreen";
 
 function Cover({ src, video, alt, position }) {
@@ -104,11 +104,11 @@ function WorkCard({ p, dimmed }) {
           <Cover src={p.cover} video={p.video} alt={p.title + " cover"} position={p.coverPosition} />
           <span className="pointer-events-none absolute inset-0 bg-white opacity-0 transition-opacity duration-300 group-hover:opacity-30" />
         </div>
-        <p className="mt-5 text-caption font-semibold uppercase tracking-[-0.02em] text-grayt">{p.label}</p>
-        <h3 className="mt-2 text-[1.75rem] font-normal leading-[1.15] decoration-1 underline-offset-4 group-hover:underline">{p.title}</h3>
+        <p className="mt-5 text-meta font-semibold uppercase tracking-[-0.02em] text-grayt">{p.label}</p>
+        <h3 className="mt-2 text-card-title font-normal leading-[1.15] decoration-1 underline-offset-4 group-hover:underline">{p.title}</h3>
         <p className="mt-3 text-balance text-body leading-[1.55] text-ink/90">{p.desc}</p>
-        <div className="mt-auto flex items-center justify-between pt-5">
-          <span className="text-label font-medium text-grayt">{p.tags}</span>
+        <div className="mt-auto flex flex-wrap items-center justify-between gap-x-4 gap-y-3 pt-5">
+          <span className="text-label font-medium text-grayt">{p.tags.join(" · ")}</span>
           {p.brewing ? (
             /* text-only pill: 8 top/bottom, 20 sides */
             <span className="rounded-full border border-rule bg-white px-5 py-2 text-label font-semibold text-grayt">
@@ -152,12 +152,12 @@ export default function Works() {
   return (
     <section id="projects" className="relative mx-auto w-full max-w-[1200px] px-8">
       <SectionLabel icon="glass-folder" hue="tangerine">Selected works</SectionLabel>
-      <h2 className="mt-4 max-w-3xl text-[2.25rem] font-normal leading-[1.1] sm:text-[3.5rem]">
+      <h2 className="mt-4 max-w-3xl text-section-title font-normal leading-[1.15]">
         Designed, built, and shipped.
       </h2>
 
       <div className="mt-12 grid auto-rows-fr grid-cols-1 gap-8 md:grid-cols-2">
-        {HOME_PROJECTS.map((p) => (
+        {SELECTED_WORK.map((p) => (
           <WorkCard key={p.slug} p={p} />
         ))}
       </div>

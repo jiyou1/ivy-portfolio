@@ -253,7 +253,7 @@ export default function SessionDemo() {
         @keyframes llw-in { from { opacity: 0; } }
         .llw-caret { opacity: 0; animation: llw-blink 1s steps(1) 340ms infinite; }
         .llw-time { display: inline-block; animation: llw-in 450ms ease; }
-        .llw-veil { position: absolute; inset: 0; background: #EDE5D6; transition: opacity 420ms ease; pointer-events: none; }
+        .llw-veil { position: absolute; inset: 0; background: var(--color-imgbg); transition: opacity 420ms ease; pointer-events: none; }
       `}</style>
       <Stage
         width={576}

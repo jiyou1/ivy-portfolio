@@ -1,4 +1,5 @@
 import { forwardRef, useEffect, useRef } from "react";
+import ProjectTags from "../components/case/ProjectTags";
 import { Link } from "react-router-dom";
 import CaseBlobs from "../components/icoi/CaseBlobs";
 import Toc from "../components/icoi/Toc";
@@ -10,7 +11,6 @@ import BeforeSheet from "../components/icoi/BeforeSheet";
 import BylawsTable from "../components/icoi/BylawsTable";
 import { Sponsor } from "../components/icoi/TechStack";
 import ShippedFeatures from "../components/icoi/ShippedFeatures";
-import ZoomFigure from "../components/icoi/ZoomFigure";
 import ActivityLog from "../components/icoi/ActivityLog";
 import FamilyModalDemo from "../components/icoi/FamilyModalDemo";
 import SeeNext from "../components/SeeNext";
@@ -36,10 +36,10 @@ const ICOI_TOKENS = {
   "--color-blue-text": "#9E2227",
 };
 
-/* ---------- small prose helpers (prose caps at 760px; media spans 1080) ---------- */
+/* ---------- section typography ---------- */
 function Eyebrow({ n, icon: Icon, children }) {
   return (
-    <span className="inline-flex items-center gap-2 text-label font-semibold uppercase tracking-[-0.02em] text-blue-text">
+    <span className="inline-flex items-center gap-2 text-meta font-semibold uppercase tracking-[-0.02em] text-blue-text">
       {Icon && <Icon width={14} height={14} strokeWidth={2} aria-hidden />}
       {n && <span>{n}</span>}
       {children}
@@ -49,7 +49,7 @@ function Eyebrow({ n, icon: Icon, children }) {
 // forwardRef so the skip link can move focus to the "What shipped" heading
 const H2 = forwardRef(function H2({ children, ...rest }, ref) {
   return (
-    <h2 ref={ref} className="mb-4 mt-4 max-w-[760px] text-balance text-[28px] font-normal leading-tight tracking-[-0.03em]" {...rest}>
+    <h2 ref={ref} className="mb-4 mt-4 max-w-[760px] text-balance text-case-heading font-normal leading-tight tracking-[-0.03em]" {...rest}>
       {children}
     </h2>
   );
@@ -58,16 +58,16 @@ const H3 = ({ children }) => (
   <h3 className="mb-2 mt-8 max-w-[760px] text-balance text-[18px] font-semibold">{children}</h3>
 );
 const P = ({ children }) => (
-  // body caps at a 65ch reading measure so lines don't run the full
-  // media width; text-pretty keeps the last line from dropping a lone orphan word
-  <p className="mb-4 max-w-[65ch] text-body leading-[1.6] text-prose">{children}</p>
+  <p className="mb-4 text-body leading-[1.6] text-prose">{children}</p>
 );
 
 export default function IcoiCaseStudy() {
   const shippedHeadingRef = useRef(null);
 
   useEffect(() => {
-    window.scrollTo(0, 0);
+    const target = window.location.hash && document.getElementById(window.location.hash.slice(1));
+    if (target) target.scrollIntoView(); // arriving from a skill link: land on that section
+    else window.scrollTo(0, 0);
     const prevTitle = document.title;
     document.title = "ICOI Membership System · Ivy Jiyou Lee";
     const meta = document.querySelector('meta[name="description"]');
@@ -110,18 +110,19 @@ export default function IcoiCaseStudy() {
           <div className="grid grid-cols-1 gap-y-10 min-[880px]:items-start min-[880px]:gap-x-16 min-[880px]:[grid-template-areas:'head_side'_'meta_side'] min-[880px]:[grid-template-columns:1.2fr_1fr] min-[880px]:[grid-template-rows:auto_1fr]">
             <div className="min-[880px]:[grid-area:head]">
               <Eyebrow>Case study</Eyebrow>
-              <h1 className="mt-4 text-balance text-[clamp(44px,6.5vw,76px)] font-normal leading-[1.04] tracking-[-0.015em]">
+              <h1 className="mt-4 text-balance text-page-title font-normal leading-[1.04] tracking-[-0.015em]">
                 500 members, 27 pages of bylaws, and a spreadsheet that disagreed with them.
               </h1>
+              <ProjectTags slug="icoi" />
             </div>
 
             <div className="pt-2 min-[880px]:[grid-area:side]">
-              <p className="mb-4 text-[18px] leading-[1.6] text-prose">
+              <p className="mb-4 text-body leading-[1.6] text-prose">
                 The Islamic Center of Irvine tracked 500+ members with Google Forms and a shared
                 spreadsheet. The rules for membership were in a legal document. The spreadsheet
                 didn't follow it, and nobody had noticed.
               </p>
-              <p className="mb-6 text-[18px] leading-[1.6] text-prose">
+              <p className="mb-6 text-body leading-[1.6] text-prose">
                 I led the design in Figma and the React frontend. The system is in production now.
               </p>
               <a
@@ -144,7 +145,7 @@ export default function IcoiCaseStudy() {
                 ["Tools", "Figma, React, Tailwind CSS, Vite"],
               ].map(([dt, dd]) => (
                 <div key={dt}>
-                  <dt className="mb-2 text-label font-semibold uppercase tracking-[-0.02em] text-grayt">{dt}</dt>
+                  <dt className="mb-2 text-meta font-semibold uppercase tracking-[-0.02em] text-grayt">{dt}</dt>
                   <dd className="text-label leading-[1.5]">{dd}</dd>
                 </div>
               ))}
@@ -264,12 +265,6 @@ export default function IcoiCaseStudy() {
             under 18 holds no membership, so there's nothing to link. I only found this by reading
             the bylaws again.
           </P>
-
-          <ZoomFigure
-            src="/work/icoi/family-modal-exploration.webp"
-            alt="Annotated Figma exploration board for the add-family-member modal, showing the spouse and child branches"
-            caption="My working file: one modal, two branches. Spouse can link an existing member. Child can only be created new."
-          />
 
           <P>The relation field ended up deciding what the modal can do.</P>
           <FamilyModalDemo />

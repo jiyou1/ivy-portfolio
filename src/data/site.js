@@ -1,6 +1,9 @@
+export const SHOW_PLAYGROUND_ON_HOME = false;
+
 export const BIO = [
-  "I design and build solutions that look good and solve real problems.",
-  "With a background in front-end development and competitive programming, I take ideas from research to working product. My capstone is a membership portal a real organization runs on.",
+  "I design thoughtful digital experiences and bring them to life.",
+  "With a background in human-computer interaction and front-end development, I approach design through both a human and technical lens.",
+  "From uncovering user needs to building functional products, I connect research, visual design, and engineering to turn complex problems into intuitive experiences.",
 ];
 
 export const LINKS = {

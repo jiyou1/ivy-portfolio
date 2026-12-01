@@ -20,7 +20,7 @@ export default function ReflectionCards({ cards = [] }) {
                 {c.k}
               </span>
               {c.p ? (
-                <p className="m-0 text-label text-prose">{c.p}</p>
+                <p className="m-0 text-body text-prose">{c.p}</p>
               ) : (
                 <Todo text={c.todo} />
               )}
@@ -38,7 +38,7 @@ export default function ReflectionCards({ cards = [] }) {
             {c.k}
           </span>
           {c.p ? (
-            <p className="m-0 max-w-[720px] text-label leading-[1.65] text-prose">{c.p}</p>
+            <p className="m-0 max-w-[720px] text-body leading-[1.65] text-prose">{c.p}</p>
           ) : (
             <Todo text={c.todo} />
           )}

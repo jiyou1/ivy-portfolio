@@ -25,10 +25,10 @@ export default function Brewing() {
         </motion.span>{" "}
         CASE STUDY
       </p>
-      <h1 className="mt-4 font-display text-[clamp(2.5rem,8vw,5rem)] leading-[1.05]">
+      <h1 className="mt-4 font-display text-page-title leading-[1.05]">
         still brewing
       </h1>
-      <p className="mt-4 max-w-md text-label leading-[1.6] text-white/70">
+      <p className="mt-4 max-w-md text-body leading-[1.6] text-white/70">
         I'm still writing this one. Check back soon.
       </p>
       <Link

@@ -62,10 +62,16 @@
   --color-st-hon-border: #ded2fb;
   --color-st-hon-fill: #f5f1fe;
 
-  /* standard type scale: 14 caption, 16 label + body, 20 lead + h3, 24 card title, 32/48 h2, 48-96 h1 */
-  --text-caption: 14px;
-  --text-label: 16px;
-  --text-body: 16px;
+  --text-meta: 0.75rem;
+  --text-caption: 0.875rem;
+  --text-label: 0.875rem;
+  --text-body: 1rem;
+  --text-card-title: 1.5rem;
+  --text-case-heading: clamp(1.5rem, 1.375rem + 0.5vw, 1.75rem);
+  --text-section-title: clamp(1.75rem, 1.375rem + 1.5vw, 2.5rem);
+  --text-page-title: clamp(2rem, 1.35rem + 2.75vw, 3.5rem);
+  --text-hero-subtitle: clamp(1.25rem, 1.05rem + 0.9vw, 1.75rem);
+  --text-hero-title: clamp(2rem, 16.5cqw, 6rem);
 
   --font-sans: "Inter Variable", "Inter", system-ui, sans-serif;
   --font-mono: "Spline Sans Mono", ui-monospace, monospace;
@@ -199,10 +205,12 @@ html {
   .wipe-blue { animation: none; background-position: 0 0; }
 }
 
-/* "View my Work": the hover is a color change (ink to deep blue); the only
-   motion is the down arrow, dipping toward the work below. */
+/* The work button lifts as its arrow points toward the projects below. */
 @media (hover: hover) and (pointer: fine) {
   .view-work:hover { background-color: var(--color-st-info); }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .view-work:hover { translate: 0 -3px; }
   .view-work:hover svg { animation: arrow-dip 900ms var(--ease-in-out) infinite; }
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -218,6 +226,202 @@ html {
   0%, 100% { transform: translateY(0); }
   50% { transform: translateY(3px); }
 }
-@media (prefers-reduced-motion: reduce) {
-  .view-work:hover svg { animation: none; }
+
+.playground-shell {
+  padding-inline: clamp(1rem, 2.1vw, 2.25rem);
 }
+
+.playground-grid {
+  display: grid;
+  gap: clamp(0.75rem, 1.25vw, 1.5rem);
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.playground-card {
+  aspect-ratio: 16 / 9;
+  border-radius: 16px;
+  container-type: size;
+  background: #000;
+}
+
+.playground-card-pond { aspect-ratio: 880 / 388; }
+
+.playground-card-hit:focus-visible {
+  outline: 2px solid var(--color-brand);
+  outline-offset: -4px;
+  border-radius: inherit;
+}
+
+.playground-card-details {
+  position: absolute;
+  z-index: 11;
+  top: 0.625rem;
+  left: 0.625rem;
+  width: max-content;
+  max-width: min(19rem, calc(100% - 1.25rem));
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--color-rule);
+  border-radius: 0.75rem;
+  background: var(--color-bg);
+  color: var(--color-ink);
+  font-size: var(--text-meta);
+  line-height: 1.35;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 140ms ease;
+}
+
+.playground-card[data-preview-open="true"] .playground-card-details { opacity: 1; }
+
+@media (prefers-reduced-motion: reduce) {
+  .playground-card-details { transition: none; }
+}
+
+@media (min-width: 768px) {
+  .playground-card-details { font-size: var(--text-label); }
+}
+
+.family-preview,
+.font-library-preview {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  align-items: center;
+}
+
+.family-preview {
+  /* Warm blacks and gold come from the Family Drawer artwork. */
+  background: #000;
+  color: #faf7ef;
+  justify-items: center;
+}
+
+.family-preview > :first-child { width: min(100%, 118cqh); }
+.family-preview .ss-stage { background: transparent; }
+
+.playground-preview-poster {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: opacity 200ms ease;
+}
+
+[data-playing="true"] > .playground-preview-poster { opacity: 0; }
+
+.family-preview-scene {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  padding: 24px 22px;
+  font: 13px/1.35 var(--font-sans);
+  color: #faf7ef;
+}
+
+.family-preview-profile {
+  display: grid;
+  gap: 5px;
+  align-content: end;
+  min-height: 127px;
+  padding: 16px;
+  margin-bottom: 8px;
+  border: 1px solid #938570;
+  border-radius: 15px;
+  background: #3c3123;
+}
+
+.family-preview-profile strong,
+.family-preview-drawer strong { font-size: 17px; }
+
+.family-preview-kicker { color: #e2ccaa; }
+
+.family-preview-row {
+  display: grid;
+  grid-template-columns: 16px 1fr 14px;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding-inline: 5px;
+  border-bottom: 1px solid #ffffff24;
+}
+
+.family-preview-row[data-pressed] { background: #ffffff20; }
+
+.family-preview-drawer {
+  position: absolute;
+  inset: auto 14px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 14px;
+  overflow: hidden;
+  border: 1px solid #968673;
+  border-radius: 17px;
+  background: #534737;
+  box-shadow: 0 10px 24px #12100dc9;
+}
+
+.family-preview-details {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.family-preview-action {
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: #f2cf8b;
+  color: #24211d;
+  font-weight: 600;
+}
+
+.font-library-preview {
+  background: #000;
+  color: var(--color-bg);
+  padding-inline: 10%;
+}
+
+.font-library-body {
+  display: grid;
+  gap: clamp(0.35rem, 2.6cqw, 1.5rem);
+  font-family: var(--font-display);
+}
+
+.font-library-dots { display: flex; gap: 0.35rem; }
+
+.font-library-dots span {
+  width: clamp(0.4rem, 2.6cqw, 0.85rem);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--color-pop-coral);
+}
+
+.font-library-dots span:nth-child(2) { background: var(--color-pop-amber); }
+.font-library-dots span:nth-child(3) { background: #69ce9c; }
+
+.font-library-heading {
+  display: grid;
+  gap: 0.28em;
+  font-size: clamp(1.05rem, 7.1cqw, 3.75rem);
+  line-height: 1.03;
+  letter-spacing: -0.045em;
+}
+
+.font-library-symbol {
+  display: flex;
+  align-items: center;
+  gap: 0.3em;
+  font-size: 0.9em;
+}
+
+.font-library-symbol svg { width: 0.9em; height: 0.9em; }
+
+.font-library-copy {
+  font-size: clamp(0.75rem, 4.6cqw, 1.75rem);
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+}
+
+.font-library-copy em { font-family: Georgia, serif; }

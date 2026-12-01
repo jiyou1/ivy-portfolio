@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import ProjectTags from "../components/case/ProjectTags";
 import { Link } from "react-router-dom";
 import { ChatLines, Home, Wallet, Notes } from "iconoir-react";
 import SageMesh from "../components/roomietask/SageMesh";
@@ -53,14 +54,14 @@ const TOC_SECTIONS = [
 /* ---------- prose scaffolding (prose caps at 760px; media spans 1080) ---------- */
 function Eyebrow({ n, children }) {
   return (
-    <span className="inline-flex items-center gap-2 text-label font-semibold uppercase tracking-[-0.02em]">
+    <span className="inline-flex items-center gap-2 text-meta font-semibold uppercase tracking-[-0.02em]">
       {n && <span aria-hidden="true" className="text-stroke-2">{n}</span>}
       {children && <span className="font-semibold text-blue-text">{children}</span>}
     </span>
   );
 }
 const H2 = ({ children, ...rest }) => (
-  <h2 className="mb-4 mt-4 max-w-[880px] text-balance text-[28px] font-normal leading-tight tracking-[-0.03em] text-ink" {...rest}>
+  <h2 className="mb-4 mt-4 max-w-[880px] text-balance text-case-heading font-normal leading-tight tracking-[-0.03em] text-ink" {...rest}>
     {children}
   </h2>
 );
@@ -99,7 +100,9 @@ export default function RoomieTaskCaseStudy() {
   const appHeadingRef = useRef(null);
 
   useEffect(() => {
-    window.scrollTo(0, 0);
+    const target = window.location.hash && document.getElementById(window.location.hash.slice(1));
+    if (target) target.scrollIntoView(); // arriving from a skill link: land on that section
+    else window.scrollTo(0, 0);
     const prevTitle = document.title;
     document.title = "RoomieTask · Ivy Jiyou Lee";
     const meta = document.querySelector('meta[name="description"]');
@@ -116,7 +119,7 @@ export default function RoomieTaskCaseStudy() {
 
   const onSkip = (e) => {
     e.preventDefault();
-    document.getElementById("app")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    document.getElementById("app")?.scrollIntoView({ block: "start" });
     requestAnimationFrame(() => appHeadingRef.current?.focus({ preventScroll: true }));
   };
 
@@ -141,9 +144,10 @@ export default function RoomieTaskCaseStudy() {
             <div className="grid grid-cols-1 items-start gap-16 min-[880px]:[grid-template-columns:1.2fr_1fr]">
               <div>
                 <Eyebrow>Case study</Eyebrow>
-                <h1 className="mt-4 text-[clamp(44px,6.5vw,72px)] font-normal leading-[1.06] tracking-[-0.015em] text-ink">
+                <h1 className="mt-4 text-page-title font-normal leading-[1.06] tracking-[-0.015em] text-ink">
                   Roommates don't fight about chores. They go quiet.
                 </h1>
+                <ProjectTags slug="roomietask" />
                 <dl className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2 sm:gap-x-8">
                   {[
                     ["Role", "UX Researcher", false],
@@ -157,7 +161,7 @@ export default function RoomieTaskCaseStudy() {
                     ["Tools", "Figma, FigJam", false],
                   ].map(([dt, dd, wide]) => (
                     <div key={dt} className={wide ? "sm:col-span-2" : undefined}>
-                      <dt className="mb-1.5 text-label font-semibold uppercase tracking-[-0.02em] text-grayt">{dt}</dt>
+                      <dt className="mb-1.5 text-meta font-semibold uppercase tracking-[-0.02em] text-grayt">{dt}</dt>
                       <dd className={(wide ? "max-w-[560px]" : "max-w-[260px]") + " text-label leading-[1.5] text-ink"}>{dd}</dd>
                     </div>
                   ))}
@@ -165,12 +169,12 @@ export default function RoomieTaskCaseStudy() {
               </div>
 
               <div className="pt-2">
-                <p className="mb-4 text-[17px] leading-[1.55] text-ink">
+                <p className="mb-4 text-body leading-[1.55] text-ink">
                   We surveyed 41 people about living with roommates. 34 of them currently do. I
                   expected stories about arguments. What we got was silence: 30 of those 34 said
                   they just do the undone chore themselves and never mention it.
                 </p>
-                <p className="mb-6 text-[17px] leading-[1.55] text-ink">
+                <p className="mb-6 text-body leading-[1.55] text-ink">
                   So the problem wasn't conflict. It was that nobody could see who was doing what.
                   RoomieTask is a mobile app for chores, expenses, and supplies, designed around
                   that one finding.
@@ -259,7 +263,7 @@ export default function RoomieTaskCaseStudy() {
                 <div key={k} className="rounded-2xl border border-stroke bg-white px-5 py-6">
                   <Icon width={22} height={22} strokeWidth={1.8} className="mb-3 text-blue" aria-hidden />
                   <p className="text-label font-semibold tracking-[0.12em] text-blue-text">{k}</p>
-                  <p className="mt-3 text-label leading-[1.6] text-prose">{body}</p>
+                  <p className="mt-3 text-body leading-[1.6] text-prose">{body}</p>
                 </div>
               ))}
             </div>
@@ -293,7 +297,7 @@ export default function RoomieTaskCaseStudy() {
             </P>
 
             <H3>What we changed</H3>
-            <ul className="my-4 max-w-[760px] space-y-3 text-label leading-[1.6] text-prose">
+            <ul className="my-4 max-w-[760px] space-y-3 text-body leading-[1.6] text-prose">
               {CHANGES.map(([b, d]) => (
                 <li key={b} className="flex gap-3">
                   <span aria-hidden className="mt-2 h-1.5 w-1.5 flex-none rounded-full bg-blue" />
@@ -330,7 +334,7 @@ export default function RoomieTaskCaseStudy() {
                   </span>
                   <div className="min-w-0 flex-1">
                     <h3 className="mt-1 text-[18px] font-semibold text-ink">{b.t}</h3>
-                    <p className="mb-0 mt-2 max-w-[760px] text-label leading-[1.6] text-prose">{b.d}</p>
+                    <p className="mb-0 mt-2 max-w-[760px] text-body leading-[1.6] text-prose">{b.d}</p>
                   </div>
                 </div>
               ))}

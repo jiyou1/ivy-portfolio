@@ -2,7 +2,7 @@ import RuneIcon from "./RuneIcon";
 import { LINKS } from "../data/site";
 
 const BTN =
-  "press inline-flex items-center gap-[10px] rounded-full py-2 pl-2 pr-5 text-body font-semibold hover:-translate-y-1 ";
+  "press inline-flex items-center gap-[10px] rounded-full py-2 pl-2 pr-5 text-label font-semibold hover:-translate-y-1 ";
 // on the ink panel the primary inverts to paper; secondaries are outlined
 const PRIMARY = "bg-white text-ink hover:shadow-[0_12px_28px_rgba(0,0,0,0.35)]";
 // inset ring, not a border: the outline must not add to the pill's height
@@ -57,7 +57,7 @@ export default function Contact() {
           <RuneIcon id="glass-send" size={24} hue="sky" on="dark" />
           Get in touch
         </p>
-        <h2 className="mt-4 max-w-3xl text-[2.25rem] font-normal leading-[1.1] sm:text-[3.5rem]">
+        <h2 className="mt-4 max-w-3xl text-section-title font-normal leading-[1.15]">
           <span className="sm:whitespace-nowrap">Open to product design</span>{" "}
           <span className="sm:whitespace-nowrap">and design engineering roles.</span>
         </h2>

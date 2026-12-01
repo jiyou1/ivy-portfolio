@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import ProjectTags from "../components/case/ProjectTags";
 import { Link } from "react-router-dom";
 import CafeMesh from "../components/lattelearn/CafeMesh";
 import Toc from "../components/icoi/Toc";
@@ -59,7 +60,7 @@ const TOC_SECTIONS = [
 /* ---------- prose scaffolding (prose caps at 760px; media spans 1080) ---------- */
 function Eyebrow({ n, icon: Icon, children }) {
   return (
-    <span className="inline-flex items-center gap-2 text-label font-semibold uppercase tracking-[-0.02em] text-blue-text">
+    <span className="inline-flex items-center gap-2 text-meta font-semibold uppercase tracking-[-0.02em] text-blue-text">
       {Icon && <Icon width={14} height={14} strokeWidth={2} aria-hidden />}
       {n && <span>{n}</span>}
       {children}
@@ -67,7 +68,7 @@ function Eyebrow({ n, icon: Icon, children }) {
   );
 }
 const H2 = ({ children, ...rest }) => (
-  <h2 className="mb-4 mt-4 max-w-[820px] text-[28px] font-normal leading-tight tracking-[-0.03em] text-ink" {...rest}>
+  <h2 className="mb-4 mt-4 max-w-[820px] text-case-heading font-normal leading-tight tracking-[-0.03em] text-ink" {...rest}>
     {children}
   </h2>
 );
@@ -117,7 +118,9 @@ export default function LatteLearnCaseStudy() {
   const shippedHeadingRef = useRef(null);
 
   useEffect(() => {
-    window.scrollTo(0, 0);
+    const target = window.location.hash && document.getElementById(window.location.hash.slice(1));
+    if (target) target.scrollIntoView(); // arriving from a skill link: land on that section
+    else window.scrollTo(0, 0);
     const prevTitle = document.title;
     document.title = "LatteLearn · Ivy Jiyou Lee";
     const meta = document.querySelector('meta[name="description"]');
@@ -134,7 +137,7 @@ export default function LatteLearnCaseStudy() {
 
   const onSkip = (e) => {
     e.preventDefault();
-    document.getElementById("shipped")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    document.getElementById("shipped")?.scrollIntoView({ block: "start" });
     requestAnimationFrame(() => shippedHeadingRef.current?.focus({ preventScroll: true }));
   };
 
@@ -160,9 +163,10 @@ export default function LatteLearnCaseStudy() {
             <div className="grid grid-cols-1 items-start gap-16 min-[880px]:[grid-template-columns:1.2fr_1fr]">
               <div>
                 <Eyebrow>Case study</Eyebrow>
-                <h1 className="mt-4 text-balance text-[clamp(44px,6.5vw,76px)] font-normal leading-[1.04] tracking-[-0.015em] text-ink">
+                <h1 className="mt-4 text-balance text-page-title font-normal leading-[1.04] tracking-[-0.015em] text-ink">
                   A café you can study in, on your desktop.
                 </h1>
+                <ProjectTags slug="lattelearn" />
                 <dl className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2 sm:gap-x-8">
                   {[
                     ["Role", "Project Manager & UI/UX Designer"],
@@ -171,7 +175,7 @@ export default function LatteLearnCaseStudy() {
                     ["Tools", "Figma, Electron, React, Flask"],
                   ].map(([dt, dd]) => (
                     <div key={dt}>
-                      <dt className="mb-1.5 text-label font-semibold uppercase tracking-[-0.02em] text-grayt">{dt}</dt>
+                      <dt className="mb-1.5 text-meta font-semibold uppercase tracking-[-0.02em] text-grayt">{dt}</dt>
                       <dd className="max-w-[240px] text-label leading-[1.5] text-ink">{dd}</dd>
                     </div>
                   ))}
@@ -179,12 +183,12 @@ export default function LatteLearnCaseStudy() {
               </div>
 
               <div className="pt-2">
-                <p className="mb-4 text-[18px] leading-[1.6] text-prose">
+                <p className="mb-4 text-body leading-[1.6] text-prose">
                   I study better in cafés. There's some noise, other people are working, and I
                   have a reason to stay in my seat. A lot of students lost places like that after
                   COVID.
                 </p>
-                <p className="mb-6 text-[18px] leading-[1.6] text-prose">
+                <p className="mb-6 text-body leading-[1.6] text-prose">
                   LatteLearn is a desktop study app built around one. You add your tasks to the
                   menu board, the espresso machine brews for 25 minutes while you work, and music
                   plays in the background. I managed a team of nine and designed every screen.

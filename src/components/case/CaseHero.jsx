@@ -29,10 +29,10 @@ export default function CaseHero({ logo, eyebrow, title, lede, pills = [], meta 
             />
           )}
           <span className="text-label font-medium text-blue-text">{eyebrow}</span>
-          <h1 className="mt-4 text-[clamp(44px,6.5vw,76px)] font-normal leading-[1.04] tracking-[-0.015em]">
+          <h1 className="mt-4 text-page-title font-normal leading-[1.04] tracking-[-0.015em]">
             {title}
           </h1>
-          <p className="mt-8 max-w-[560px] text-[18px] leading-[1.6] text-prose">{lede}</p>
+          <p className="mt-8 max-w-[560px] text-body leading-[1.6] text-prose">{lede}</p>
           {pills.length > 0 && (
             <div className="mt-6 flex flex-wrap gap-2">
               {pills.map((label) => (
@@ -50,7 +50,7 @@ export default function CaseHero({ logo, eyebrow, title, lede, pills = [], meta 
         <dl className="grid grid-cols-1 gap-6 pt-2 sm:grid-cols-2 sm:gap-x-8">
           {meta.map(({ label, value }) => (
             <div key={label}>
-              <dt className="mb-1.5 text-label font-semibold uppercase tracking-[-0.02em] text-grayt">{label}</dt>
+              <dt className="mb-1.5 text-meta font-semibold uppercase tracking-[-0.02em] text-grayt">{label}</dt>
               <dd className="max-w-[260px] text-label leading-[1.5]">{value}</dd>
             </div>
           ))}

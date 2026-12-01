@@ -36,7 +36,7 @@ function CyclingLine({ reduce }) {
   return (
     <p
       aria-label={`Hi, I'm a product designer who builds ${PHRASES[0]}`}
-      className="settle text-[clamp(1.5rem,2.5vw,2.25rem)] leading-[1.2]"
+      className="settle text-hero-subtitle leading-[1.2]"
       style={{ animationDelay: "260ms" }}
     >
       <span aria-hidden="true" className="block text-ink/60">
@@ -263,7 +263,7 @@ export default function Hero() {
           </motion.div>
         </div>
 
-        <div className="flex flex-col gap-8 lg:max-w-[56%]">
+        <div className="@container flex flex-col gap-8 lg:max-w-[56%]">
           {/* mobile / tablet: two smaller stickers above the name */}
           <div aria-hidden="true" className="flex gap-4 lg:hidden">
             {[
@@ -284,14 +284,9 @@ export default function Hero() {
             ))}
           </div>
 
-          <h1 aria-label="Jiyou Ivy Lee" className="text-[clamp(3.5rem,10vw,8.5rem)] leading-[0.95] tracking-[-0.04em]">
-            <span aria-hidden="true" className="reveal-mask">
-              <span className="reveal-line">Jiyou</span>
-            </span>
-            <span aria-hidden="true" className="reveal-mask">
-              <span className="reveal-line" style={{ animationDelay: "90ms" }}>
-                Ivy Lee
-              </span>
+          <h1 className="text-hero-title leading-[0.95] tracking-[-0.04em]">
+            <span className="reveal-mask">
+              <span className="reveal-line whitespace-nowrap">Jiyou Ivy Lee</span>
             </span>
           </h1>
           <CyclingLine reduce={reduce} />
@@ -300,7 +295,7 @@ export default function Hero() {
             <Magnetic strength={0.3}>
               <a
                 href="#contact"
-                className="press inline-flex items-center gap-[10px] rounded-full bg-white py-2 pl-2 pr-5 text-body font-semibold text-ink shadow-[0_2px_10px_rgba(1,1,16,0.08)] hover:shadow-[0_12px_28px_rgba(1,1,16,0.14)]"
+                className="press inline-flex items-center gap-[10px] rounded-full bg-white py-2 pl-2 pr-5 text-label font-semibold text-ink shadow-[0_2px_10px_rgba(1,1,16,0.08)] hover:shadow-[0_12px_28px_rgba(1,1,16,0.14)]"
               >
                 <RuneIcon id="glass-send" size={28} hue="sky" />
                 Get in touch
@@ -308,7 +303,7 @@ export default function Hero() {
             </Magnetic>
             <a
               href="#projects"
-              className="press view-work inline-flex items-center gap-[10px] rounded-full bg-ink py-2 pl-2 pr-5 text-body font-semibold text-white"
+              className="press view-work inline-flex items-center gap-[10px] rounded-full bg-ink py-2 pl-2 pr-5 text-label font-semibold text-white"
             >
               <span className="flex h-7 w-7 items-center justify-center rounded-full bg-white/15">
                 <RuneIcon id="arrows-arrow-down" size={16} />
@@ -326,8 +321,8 @@ export default function Hero() {
             <div key={label} className="settle flex items-start gap-4" style={{ animationDelay: `${420 + i * 60}ms` }}>
               <RuneIcon id={icon} size={36} hue={hue} />
               <div>
-                <dt className="text-body font-semibold uppercase tracking-[-0.02em] text-grayt">{label}</dt>
-                <dd className="relative mt-1 text-[1.25rem] leading-[1.4] text-ink">
+                <dt className="text-meta font-semibold uppercase tracking-[-0.02em] text-grayt">{label}</dt>
+                <dd className="relative mt-1 text-body leading-[1.5] text-ink">
                   {/* phrases stay whole, so a wrap can only start at a phrase */}
                   {value.split(" | ").map((chunk, k) => (
                     <Fragment key={k}>

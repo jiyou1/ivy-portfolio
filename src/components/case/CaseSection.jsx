@@ -6,7 +6,7 @@
 
 export function Eyebrow({ n, icon: Icon, children }) {
   return (
-    <span className="inline-flex items-center gap-2 text-label font-semibold uppercase tracking-[-0.02em] text-blue-text">
+    <span className="inline-flex items-center gap-2 text-meta font-semibold uppercase tracking-[-0.02em] text-blue-text">
       {Icon && <Icon width={14} height={14} strokeWidth={2} aria-hidden />}
       {n && <span>{n}</span>}
       {children}
@@ -15,7 +15,7 @@ export function Eyebrow({ n, icon: Icon, children }) {
 }
 
 export const H2 = ({ children, ...rest }) => (
-  <h2 className="mb-4 mt-4 max-w-[760px] text-[28px] font-normal leading-tight tracking-[-0.03em]" {...rest}>
+  <h2 className="mb-4 mt-4 max-w-[760px] text-case-heading font-normal leading-tight tracking-[-0.03em]" {...rest}>
     {children}
   </h2>
 );

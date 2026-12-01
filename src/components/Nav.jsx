@@ -1,17 +1,19 @@
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import RuneIcon from "./RuneIcon";
-import { LINKS } from "../data/site";
+import { LINKS, SHOW_PLAYGROUND_ON_HOME } from "../data/site";
 
 const ITEMS = [
   ["Home", "#home", "home"],
   ["About me", "#about", "about"],
   ["Projects", "#projects", "projects"],
+  ["Playground", "#playground", "playground"],
   ["Get in touch", "#contact", "contact"],
-];
+].filter(([, , id]) => SHOW_PLAYGROUND_ON_HOME || id !== "playground");
 
 export default function Nav() {
   const [active, setActive] = useState("home");
+  const [hovered, setHovered] = useState(null);
   const [open, setOpen] = useState(false);
   const [turns, setTurns] = useState(0);
   const reduce = useReducedMotion();
@@ -58,7 +60,7 @@ export default function Nav() {
     return () => window.removeEventListener("keydown", onKey);
   }, [open]);
 
-  const CAPS = "text-[14px] font-semibold uppercase tracking-[-0.02em] ";
+  const CAPS = "text-label font-semibold uppercase tracking-[-0.02em] ";
 
   return (
     <nav className="fixed inset-x-0 top-4 z-50 px-4">
@@ -94,23 +96,24 @@ export default function Nav() {
           </span>
         </a>
 
-        {/* desktop links: one white pill slides between them. It overshoots
-            its target (spring bounce) and stretches 12% while it travels. */}
-        <div className="hidden items-center gap-1 lg:flex">
+        {/* The pill previews the hovered link, then returns to the active section. */}
+        <div className="hidden items-center gap-1 lg:flex" onMouseLeave={() => setHovered(null)}>
           {ITEMS.map(([label, href, id]) => {
             const isActive = active === id;
+            const isHighlighted = (hovered ?? active) === id;
             return (
               <a
                 key={id}
                 href={href}
+                onMouseEnter={() => setHovered(id)}
                 aria-current={isActive ? "page" : undefined}
                 className={
                   "press relative inline-flex min-h-[44px] items-center whitespace-nowrap rounded-full px-5 py-2 " +
                   CAPS +
-                  (isActive ? "text-ink" : "text-grayt hover:text-ink")
+                  (isHighlighted ? "text-ink" : "text-grayt hover:text-ink")
                 }
               >
-                {isActive && (
+                {isHighlighted && (
                   <motion.span
                     layoutId="navpill"
                     className="absolute inset-0"
@@ -137,11 +140,11 @@ export default function Nav() {
             target="_blank"
             rel="noreferrer"
             className={
-              "press hidden items-center gap-[10px] rounded-full bg-ink py-2 pl-2 pr-5 text-white hover:-translate-y-0.5 hover:shadow-[0_10px_24px_rgba(1,1,16,0.28)] lg:inline-flex " +
+              "press hidden items-center gap-[10px] rounded-full bg-[#FFD84D] py-2 pl-2 pr-5 text-ink hover:-translate-y-0.5 hover:shadow-[0_10px_24px_rgba(154,91,0,0.3)] lg:inline-flex " +
               CAPS
             }
           >
-            <RuneIcon id="glass-file-download" size={28} hue="lemon" on="dark" />
+            <RuneIcon id="glass-file-download" size={28} hue="tangerine" />
             Resume
           </a>
           {/* mobile menu */}
@@ -185,9 +188,9 @@ export default function Nav() {
               target="_blank"
               rel="noreferrer"
               onClick={() => setOpen(false)}
-              className={"press mt-2 flex items-center justify-center gap-[10px] rounded-lg bg-ink py-2 pl-2 pr-5 text-white " + CAPS}
+              className={"press mt-2 flex items-center justify-center gap-[10px] rounded-lg bg-[#FFD84D] py-2 pl-2 pr-5 text-ink " + CAPS}
             >
-              <RuneIcon id="glass-file-download" size={28} hue="lemon" on="dark" />
+              <RuneIcon id="glass-file-download" size={28} hue="tangerine" />
               Resume
             </a>
           </motion.div>

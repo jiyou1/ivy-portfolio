@@ -272,7 +272,7 @@ function Modal({ s, layout }) {
 
 export default function FamilyModalDemo() {
   return (
-    <div className="fmd mx-auto my-8 w-full max-w-[600px] overflow-hidden rounded-2xl border border-stroke">
+    <div className="fmd my-8 w-full max-w-[600px] overflow-hidden rounded-2xl border border-stroke">
       <style>{`
         @keyframes fmd-in { from { opacity: 0; transform: translateY(3px); } }
         .fmd .fmd-in { display: inline-block; animation: fmd-in 220ms ease; }
