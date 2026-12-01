@@ -39,8 +39,8 @@ const ICOI_FEATURES = [
     icon: StatsReport,
     title: "A dashboard that counts, so nobody has to",
     description:
-      "Membership statistics computed live from member records. The totals can't drift from reality because they are never entered by hand.",
-    highlight: "computed live",
+      "The totals are calculated from member records. Nobody enters them.",
+    highlight: "calculated from member records",
     images: [SHIPPED + "ICOI-Dashboard.webp"],
     alt: "ICOI admin dashboard showing computed membership statistics",
   },
@@ -402,7 +402,7 @@ export default function ShippedFeatures({
             >
               {isFailed ? (
                 <div className="flex h-full w-full items-center justify-center border-[1.5px] border-dashed border-stroke-2 bg-imgbg">
-                  <span className="px-6 text-center font-mono text-[12px] leading-[1.7] text-grayt">
+                  <span className="px-6 text-center font-mono text-[14px] leading-[1.7] text-grayt">
                     {fileName(src)}
                   </span>
                 </div>
@@ -498,8 +498,8 @@ export default function ShippedFeatures({
                   className={on ? "text-blue" : "text-grayt"}
                 />
               )}
-              <span className={"font-mono text-[11px] " + (on ? "text-blue" : "text-stroke-2")}>{f.number}</span>
-              <span className="text-[13px] font-semibold uppercase tracking-[0.04em]">{f.label}</span>
+              <span aria-hidden="true" className={"font-mono text-[14px] " + (on ? "text-blue" : "text-stroke-2")}>{f.number}</span>
+              <span className="text-[15px] font-semibold">{f.label}</span>
             </button>
           );
         })}

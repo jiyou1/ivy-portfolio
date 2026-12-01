@@ -8,9 +8,9 @@ import { useEffect, useState } from "react";
 const ICOI_SECTIONS = [
   ["01", "context", "Context"],
   ["02", "before", "The spreadsheet"],
-  ["03", "rules", "Rules → interface"],
-  ["04", "modals", "One rule, two modals"],
-  ["05", "log", "The audit trail"],
+  ["03", "rules", "Rules to screen"],
+  ["04", "modals", "Family model"],
+  ["05", "log", "Audit trail"],
   ["06", "shipped", "What shipped"],
   ["07", "reflect", "Reflection"],
 ];
@@ -56,7 +56,7 @@ export default function Toc({ sections = ICOI_SECTIONS }) {
                 <span
                   aria-hidden="true"
                   className={
-                    "font-mono text-[11px] transition-colors " +
+                    "text-label transition-colors " +
                     (isActive ? "text-blue-text" : "text-stroke-2 group-hover:text-blue")
                   }
                 >
@@ -65,7 +65,7 @@ export default function Toc({ sections = ICOI_SECTIONS }) {
                 <span
                   aria-hidden="true"
                   className={
-                    "text-[13px] tracking-[0.02em] transition-all duration-150 motion-reduce:transition-none " +
+                    "max-w-[176px] truncate text-label tracking-[0.02em] transition-all duration-150 motion-reduce:transition-none " +
                     (isActive
                       ? "translate-x-0 text-ink opacity-100"
                       : "-translate-x-1 text-grayt opacity-0 group-hover:translate-x-0 group-hover:opacity-100")

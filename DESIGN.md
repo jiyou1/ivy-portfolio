@@ -1,52 +1,78 @@
 ---
 name: Ivy Jiyou Lee — Portfolio
-description: A holographic desk of glass, polaroids, and keycaps; airy and playful on the surface, precise underneath.
+description: Warm paper under a melted mesh gradient with grain and drifting star particles; Host Grotesk headings, Inter body, near-black pills, tight all-caps labels, vivid two-hue glass icons in the sticker palette.
 colors:
-  sky-signal: "#0A85FF"
-  sky-signal-text: "#0A6FE0"
-  cool-paper: "#F8FAFE"
-  night-ink: "#0B0E14"
-  slate-muted: "#5E687A"
+  warm-paper: "#FDFBF9"
+  night-ink: "#010110"
+  prose-ink: "#111117"
+  warm-muted: "#5B5B67" # darkened from the Figma #70707D to hold 4.5:1 over every mesh tint
+  rule: "rgba(1, 1, 16, 0.12)"
+  mesh-peach: "#FFD6BF"
+  mesh-butter: "#FFF0C9"
+  mesh-sky: "#CFE4F8"
+  mesh-lavender: "#E6DFF8"
+  mesh-lavender-2: "#DCD3F5"
+  mesh-pink: "#F9C8D9"
+  brand-blue: "#0A85FF" # the asterisk mark; "product designer" in the hero
+  brand-blue-deep: "#0668C9" # logo depth
+  pop-coral: "#EF7A5B" # sampled from the textured stickers: stars, icon hues
+  pop-amber: "#E79E4E"
+  pop-magenta: "#D05AA3"
+  pop-periwinkle: "#6A77D9"
+  pop-blue: "#5C8DDC"
+  pop-violet: "#9F60C1"
   soft-panel: "#ECF1FA"
-  holo-cyan: "#8CDEFF"
-  holo-violet: "#B89EFF"
-  holo-pink: "#FFB8EB"
-  keycap-pink: "#FF4FA3"
-  keycap-yellow: "#FFCE2E"
 typography:
   display:
-    fontFamily: "Instrument Serif, Georgia, serif"
+    fontFamily: "Host Grotesk, system-ui, sans-serif"
+    fontSize: "clamp(3.5rem, 10vw, 8.5rem)"
     fontWeight: 400
+    letterSpacing: "-0.04em"
   headline:
-    fontFamily: "Bricolage Grotesque, system-ui, sans-serif"
-    fontSize: "clamp(2rem, 4vw, 2.75rem)"
-    fontWeight: 700
-    letterSpacing: "-0.02em"
+    fontFamily: "Host Grotesk, system-ui, sans-serif"
+    fontSize: "2.25rem (mobile), 3.5rem (desktop)"
+    fontWeight: 400
+    letterSpacing: "-0.03em"
   title:
-    fontFamily: "Bricolage Grotesque, system-ui, sans-serif"
-    fontSize: "1.5rem"
-    fontWeight: 700
-    letterSpacing: "-0.01em"
+    fontFamily: "Host Grotesk, system-ui, sans-serif"
+    fontSize: "1.75rem"
+    fontWeight: 400
+    letterSpacing: "-0.03em"
+  lead:
+    fontFamily: "Inter, system-ui, sans-serif"
+    fontSize: "1.25rem"
+    fontWeight: 400
+    lineHeight: 1.6
   body:
     fontFamily: "Inter, system-ui, sans-serif"
-    fontSize: "17px"
+    fontSize: "16px"
     fontWeight: 400
     lineHeight: 1.6
   body-card:
     fontFamily: "Inter, system-ui, sans-serif"
-    fontSize: "14px"
+    fontSize: "15px"
     fontWeight: 400
     lineHeight: 1.55
   label:
     fontFamily: "Inter, system-ui, sans-serif"
-    fontSize: "11px"
+    fontSize: "16px"
     fontWeight: 600
-    letterSpacing: "0.08em"
-  eyebrow:
+    letterSpacing: "-0.02em" # labels are all caps, set slightly tight
+  control:
+    fontFamily: "Inter, system-ui, sans-serif"
+    fontSize: "16px"
+    fontWeight: 600
+    letterSpacing: "normal"
+  caption:
     fontFamily: "Inter, system-ui, sans-serif"
     fontSize: "14px"
-    fontWeight: 600
-    letterSpacing: "0.14em"
+    fontWeight: 400
+    letterSpacing: "normal"
+  eyebrow:
+    fontFamily: "Inter, system-ui, sans-serif"
+    fontSize: "16px"
+    fontWeight: 500
+    letterSpacing: "normal"
   hand:
     fontFamily: "Caveat, cursive"
     fontSize: "1.25rem"
@@ -63,11 +89,14 @@ typography:
     fontFamily: "DM Serif Display, Georgia, serif"
   pixel-jersey:
     fontFamily: "Jersey 25, Jersey 10, monospace"
+spacing:
+  base: "4px grid (2px nudges allowed inside small controls); min touch target 44px"
 rounded:
   focus: "6px"
   chip: "12px"
   media: "16px"
   card: "28px"
+  panel: "32px" # the closing contact block
   pill: "999px"
 components:
   pill-cta:

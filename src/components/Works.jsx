@@ -8,7 +8,8 @@ import {
   useReducedMotion,
   useSpring,
 } from "framer-motion";
-import { Page, Eye } from "iconoir-react";
+import { Eye } from "iconoir-react";
+import RuneIcon from "./RuneIcon";
 import SectionLabel from "./SectionLabel";
 import { HOME_PROJECTS } from "../data/projects";
 import usePauseOffscreen from "../hooks/usePauseOffscreen";
@@ -70,11 +71,14 @@ function WorkCard({ p, dimmed }) {
     setHovered(true);
   };
 
+  // a brewing project has no case study yet: its card is a plain tile, not a link
   const isInternal = !p.external && p.href.startsWith("/work");
-  const Wrapper = isInternal ? Link : "a";
-  const wrapperProps = isInternal
-    ? { to: p.href }
-    : { href: p.href, target: "_blank", rel: "noreferrer" };
+  const Wrapper = p.brewing ? "div" : isInternal ? Link : "a";
+  const wrapperProps = p.brewing
+    ? {}
+    : isInternal
+      ? { to: p.href }
+      : { href: p.href, target: "_blank", rel: "noreferrer" };
 
   return (
     <motion.div
@@ -82,31 +86,42 @@ function WorkCard({ p, dimmed }) {
       onMouseMove={CAN_HOVER ? moveTo : undefined}
       onMouseLeave={CAN_HOVER ? () => setHovered(false) : undefined}
       animate={{ opacity: dimmed ? 0.35 : 1, scale: dimmed && !reduce ? 0.98 : 1 }}
+      className="h-full"
       whileHover={reduce ? {} : { y: -8 }}
       transition={{ type: "spring", stiffness: 260, damping: 20, opacity: { duration: 0.22 } }}
     >
       <Wrapper
         {...wrapperProps}
-        className="glass group block rounded-[28px] p-6"
+        className="glass group flex h-full flex-col rounded-[32px] p-6 card-hover"
       >
         <div
-          className="relative aspect-[592/360] overflow-hidden rounded-2xl border border-imgbg bg-white"
+          className="relative aspect-[592/360] overflow-hidden rounded-lg border border-imgbg bg-white"
           style={p.thumb ? { backgroundColor: p.thumb } : undefined}
         >
-          <span className="absolute inset-0 flex items-center justify-center text-[11px] font-semibold tracking-[0.06em] text-white/80 mix-blend-difference">
+          <span className="absolute inset-0 flex items-center justify-center text-[12px] font-semibold text-white/80 mix-blend-difference">
             COVER - {p.title.toUpperCase()}
           </span>
           <Cover src={p.cover} video={p.video} alt={p.title + " cover"} position={p.coverPosition} />
           <span className="pointer-events-none absolute inset-0 bg-white opacity-0 transition-opacity duration-300 group-hover:opacity-30" />
         </div>
-        <p className="mt-5 text-[10.5px] font-medium tracking-[0.12em] text-grayt">{p.label}</p>
-        <h3 className="mt-2 text-2xl font-bold tracking-[-0.01em]">{p.title}</h3>
-        <p className="mt-3 text-[14px] leading-[1.55] text-ink/90">{p.desc}</p>
-        <div className="mt-5 flex items-center justify-between">
-          <span className="text-[11px] font-semibold tracking-[0.08em] text-blue-text">{p.tags}</span>
-          <span className="rounded-full bg-blue px-4 py-2 text-[10.5px] font-semibold tracking-[0.06em] text-white transition-transform group-hover:-translate-y-0.5">
-            {p.brewing ? "STILL BREWING ✦" : "VIEW ↗"}
-          </span>
+        <p className="mt-5 text-caption font-semibold uppercase tracking-[-0.02em] text-grayt">{p.label}</p>
+        <h3 className="mt-2 text-[1.75rem] font-normal leading-[1.15] decoration-1 underline-offset-4 group-hover:underline">{p.title}</h3>
+        <p className="mt-3 text-balance text-body leading-[1.55] text-ink/90">{p.desc}</p>
+        <div className="mt-auto flex items-center justify-between pt-5">
+          <span className="text-label font-medium text-grayt">{p.tags}</span>
+          {p.brewing ? (
+            /* text-only pill: 8 top/bottom, 20 sides */
+            <span className="rounded-full border border-rule bg-white px-5 py-2 text-label font-semibold text-grayt">
+              Case study coming
+            </span>
+          ) : (
+            <span className="inline-flex items-center gap-[10px] rounded-full bg-ink py-2 pl-2 pr-5 text-label font-semibold text-white transition-transform group-hover:-translate-y-0.5">
+              <span className="flex h-7 w-7 items-center justify-center rounded-full bg-white/15">
+                <RuneIcon id="arrows-arrow-up-right" size={16} className="transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+              </span>
+              View
+            </span>
+          )}
         </div>
       </Wrapper>
 
@@ -120,10 +135,10 @@ function WorkCard({ p, dimmed }) {
                 animate={{ opacity: 1, scale: 1 }}
                 exit={{ opacity: 0, scale: 0.8 }}
                 transition={{ duration: 0.18, ease: "easeOut" }}
-                className="pointer-events-none fixed z-[60] inline-flex items-center gap-1.5 rounded-full bg-ink px-3.5 py-1.5 text-[11px] font-semibold tracking-[0.08em] text-white shadow-[0_8px_24px_rgba(11,14,20,0.35)]"
+                className="pointer-events-none fixed z-[60] inline-flex items-center gap-2 rounded-full bg-ink px-4 py-2 text-caption font-semibold text-white shadow-[0_8px_24px_rgba(11,14,20,0.35)]"
               >
                 <Eye width={13} height={13} strokeWidth={2.2} aria-hidden />
-                {p.brewing ? "Still Brewing" : "View Case Study"}
+                {p.brewing ? "Case study coming" : "View case study"}
               </motion.div>
             )}
           </AnimatePresence>,
@@ -133,56 +148,17 @@ function WorkCard({ p, dimmed }) {
   );
 }
 
-export default function Works({ filter, onClear, headingRef }) {
-  const reduce = useReducedMotion();
+export default function Works() {
   return (
-    <section id="projects" className="relative px-5 py-20 sm:px-10 lg:px-16">
-      <SectionLabel>
-        <span className="inline-flex items-center gap-2">
-          SELECTED WORKS
-          <Page width={14} height={14} strokeWidth={2} aria-hidden />
-        </span>
-      </SectionLabel>
-      <h2
-        ref={headingRef}
-        tabIndex={-1}
-        className="mt-3 text-[2rem] font-bold tracking-[-0.02em] focus:outline-none sm:text-[2.75rem]"
-      >
+    <section id="projects" className="relative mx-auto w-full max-w-[1200px] px-8">
+      <SectionLabel icon="glass-folder" hue="tangerine">Selected works</SectionLabel>
+      <h2 className="mt-4 max-w-3xl text-[2.25rem] font-normal leading-[1.1] sm:text-[3.5rem]">
         Designed, built, and shipped.
       </h2>
 
-      <AnimatePresence initial={false}>
-        {filter && (
-          <motion.div
-            initial={reduce ? false : { opacity: 0, y: -4 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.18, ease: "easeOut" }}
-            className="mt-6 flex items-center gap-2 text-[12px] font-semibold tracking-[0.06em]"
-          >
-            <span className="glass inline-flex items-center gap-2 rounded-full px-4 py-2">
-              <span className="text-grayt">Filtering by:</span>
-              <span className="text-blue-text">{filter}</span>
-              <span aria-hidden="true" className="text-grayt">·</span>
-              <button
-                type="button"
-                onClick={onClear}
-                className="cursor-pointer text-ink underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue focus-visible:ring-offset-2"
-              >
-                Clear
-              </button>
-            </span>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
-      <div className="mt-9 grid grid-cols-1 gap-8 md:grid-cols-2">
+      <div className="mt-12 grid auto-rows-fr grid-cols-1 gap-8 md:grid-cols-2">
         {HOME_PROJECTS.map((p) => (
-          <WorkCard
-            key={p.slug}
-            p={p}
-            dimmed={!!filter && !p.skills.includes(filter)}
-          />
+          <WorkCard key={p.slug} p={p} />
         ))}
       </div>
     </section>

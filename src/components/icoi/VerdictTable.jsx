@@ -9,7 +9,7 @@ function Verdict({ kind, children }) {
   const color = { match: "st-good", missing: "st-bad", odd: "st-warn" }[kind];
   return (
     <td
-      className="border-b border-stroke px-5 py-3.5 align-top font-mono text-[12px]"
+      className="border-b border-stroke px-5 py-3.5 align-top text-label"
       style={{ color: `var(--color-${color})`, fontWeight: kind === "match" ? 400 : 600 }}
     >
       {children}
@@ -22,18 +22,18 @@ export default function VerdictTable() {
     <div className="my-8">
       {/* title lives outside the overflow-hidden table so its left edge is never
           clipped by the rounded-corner clip; aria-label keeps the table named */}
-      <p className="mb-3 font-mono text-[11px] uppercase tracking-[0.12em] text-grayt">
+      <p className="mb-3 text-label font-medium text-grayt">
         Spreadsheet vocabulary vs. bylaws vocabulary
       </p>
       <div className="overflow-x-auto">
-      <table aria-label="Spreadsheet vocabulary vs. bylaws vocabulary" className="w-full min-w-[680px] border-collapse overflow-hidden rounded-2xl border border-stroke bg-white text-[14px]">
+      <table aria-label="Spreadsheet vocabulary vs. bylaws vocabulary" className="w-full min-w-[680px] border-collapse overflow-hidden rounded-2xl border border-stroke bg-white text-label">
         <thead>
           <tr>
             {["Sheet dropdown says", "Bylaws say", "Verdict"].map((h) => (
               <th
                 key={h}
                 scope="col"
-                className="border-b border-stroke bg-imgbg px-5 py-3.5 text-left font-mono text-[11px] uppercase tracking-[0.1em] text-grayt"
+                className="border-b border-stroke bg-imgbg px-5 py-3.5 text-left text-label font-medium text-grayt"
               >
                 {h}
               </th>

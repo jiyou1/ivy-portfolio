@@ -3,15 +3,16 @@ import { Link } from "react-router-dom";
 import CaseBlobs from "../components/icoi/CaseBlobs";
 import Toc from "../components/icoi/Toc";
 import Slot from "../components/icoi/Slot";
-import BylawTrace, { Hl, M } from "../components/icoi/BylawTrace";
+import BylawTrace, { Hl } from "../components/icoi/BylawTrace";
 import VerdictTable from "../components/icoi/VerdictTable";
 import StateMachine from "../components/icoi/StateMachine";
 import BeforeSheet from "../components/icoi/BeforeSheet";
 import BylawsTable from "../components/icoi/BylawsTable";
-import { ToolChips, Sponsor } from "../components/icoi/TechStack";
+import { Sponsor } from "../components/icoi/TechStack";
 import ShippedFeatures from "../components/icoi/ShippedFeatures";
 import ZoomFigure from "../components/icoi/ZoomFigure";
 import ActivityLog from "../components/icoi/ActivityLog";
+import FamilyModalDemo from "../components/icoi/FamilyModalDemo";
 import SeeNext from "../components/SeeNext";
 import {
   Book,
@@ -20,10 +21,6 @@ import {
   ClockRotateRight,
   Rocket,
   LightBulb,
-  Globe,
-  Group,
-  Presentation,
-  WarningTriangle,
   MultiWindow,
 } from "iconoir-react";
 
@@ -42,7 +39,7 @@ const ICOI_TOKENS = {
 /* ---------- small prose helpers (prose caps at 760px; media spans 1080) ---------- */
 function Eyebrow({ n, icon: Icon, children }) {
   return (
-    <span className="inline-flex items-center gap-2 font-mono text-[12px] uppercase tracking-[0.14em] text-blue-text">
+    <span className="inline-flex items-center gap-2 text-label font-semibold uppercase tracking-[-0.02em] text-blue-text">
       {Icon && <Icon width={14} height={14} strokeWidth={2} aria-hidden />}
       {n && <span>{n}</span>}
       {children}
@@ -52,7 +49,7 @@ function Eyebrow({ n, icon: Icon, children }) {
 // forwardRef so the skip link can move focus to the "What shipped" heading
 const H2 = forwardRef(function H2({ children, ...rest }, ref) {
   return (
-    <h2 ref={ref} className="mb-4 mt-4 max-w-[760px] text-balance text-[28px] font-extrabold leading-tight tracking-[-0.02em]" {...rest}>
+    <h2 ref={ref} className="mb-4 mt-4 max-w-[760px] text-balance text-[28px] font-normal leading-tight tracking-[-0.03em]" {...rest}>
       {children}
     </h2>
   );
@@ -61,15 +58,10 @@ const H3 = ({ children }) => (
   <h3 className="mb-2 mt-8 max-w-[760px] text-balance text-[18px] font-semibold">{children}</h3>
 );
 const P = ({ children }) => (
-  // body caps at a comfortable reading measure (~68ch) so lines don't run the full
+  // body caps at a 65ch reading measure so lines don't run the full
   // media width; text-pretty keeps the last line from dropping a lone orphan word
-  <p className="mb-4 max-w-[680px] text-pretty text-[17px] leading-[1.65] text-prose">{children}</p>
+  <p className="mb-4 max-w-[65ch] text-body leading-[1.6] text-prose">{children}</p>
 );
-
-const REFLECT = [
-  { k: "Read the source", p: "Ask for the governing document before the feature list. The client's words had quietly drifted from their own bylaws." },
-  { k: "Derive, don't enter", p: "Any status a human types goes stale. If a rule can be computed from events, compute it. Don't ask." },
-];
 
 export default function IcoiCaseStudy() {
   const shippedHeadingRef = useRef(null);
@@ -105,12 +97,12 @@ export default function IcoiCaseStudy() {
           under the numerals. Content re-centers within the remaining band. */}
       <div className="min-[880px]:pl-[256px]">
       <nav className="mx-auto max-w-[1080px] px-8 pt-8">
-        <Link to="/" className="font-mono text-[13px] text-grayt transition-colors hover:text-ink">
+        <Link to="/" className="text-label text-grayt transition-colors hover:text-ink">
           ← back to home page
         </Link>
       </nav>
 
-      <main className="mx-auto max-w-[1080px] px-8">
+      <main id="main" className="mx-auto max-w-[1080px] px-8">
         {/* ================= HERO ================= */}
         <header className="pt-16">
           {/* Mobile stacks by importance (headline, lede, proof, then metadata);
@@ -118,53 +110,42 @@ export default function IcoiCaseStudy() {
           <div className="grid grid-cols-1 gap-y-10 min-[880px]:items-start min-[880px]:gap-x-16 min-[880px]:[grid-template-areas:'head_side'_'meta_side'] min-[880px]:[grid-template-columns:1.2fr_1fr] min-[880px]:[grid-template-rows:auto_1fr]">
             <div className="min-[880px]:[grid-area:head]">
               <Eyebrow>Case study</Eyebrow>
-              <h1 className="mt-4 text-balance font-instrument text-[clamp(44px,6.5vw,76px)] font-normal leading-[1.04] tracking-[-0.015em]">
-                500 members, 17 pages of bylaws, one source of truth.
+              <h1 className="mt-4 text-balance text-[clamp(44px,6.5vw,76px)] font-normal leading-[1.04] tracking-[-0.015em]">
+                500 members, 27 pages of bylaws, and a spreadsheet that disagreed with them.
               </h1>
             </div>
 
             <div className="pt-2 min-[880px]:[grid-area:side]">
-              <p className="mb-6 text-pretty text-[18px] leading-[1.6] text-prose">
-                A 500+ member nonprofit ran on Google Forms and a spreadsheet that contradicted its
-                own legal bylaws. As the team's sole designer and frontend lead, I designed the system
-                in Figma and led the React build that now runs ICOI's daily operations.
+              <p className="mb-4 text-[18px] leading-[1.6] text-prose">
+                The Islamic Center of Irvine tracked 500+ members with Google Forms and a shared
+                spreadsheet. The rules for membership were in a legal document. The spreadsheet
+                didn't follow it, and nobody had noticed.
               </p>
-              <div className="mb-6 flex flex-wrap gap-2">
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-blue-text bg-blue px-3.5 py-1.5 font-mono text-[12px] text-white">
-                  <Globe width={13} height={13} strokeWidth={2} aria-hidden />
-                  In production
-                </span>
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-stroke bg-white px-3.5 py-1.5 font-mono text-[12px] text-ink">
-                  <Group width={13} height={13} strokeWidth={2} aria-hidden />
-                  500+ members
-                </span>
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-stroke bg-white px-3.5 py-1.5 font-mono text-[12px] text-ink">
-                  <Presentation width={13} height={13} strokeWidth={2} aria-hidden />
-                  UCI ICS Expo '26
-                </span>
-              </div>
+              <p className="mb-6 text-[18px] leading-[1.6] text-prose">
+                I led the design in Figma and the React frontend. The system is in production now.
+              </p>
               <a
                 href="#shipped"
                 onClick={onSkip}
-                className="inline-flex items-center gap-3.5 rounded-full border-[1.5px] border-dashed border-stroke-2 bg-white/50 py-2.5 pl-2.5 pr-6 font-mono text-[12px] font-semibold tracking-[0.1em] text-ink transition-colors hover:border-solid hover:border-blue"
+                className="inline-flex items-center gap-3.5 rounded-full border-[1.5px] border-dashed border-stroke-2 bg-white/50 py-2.5 pl-2.5 pr-6 text-label font-semibold text-ink transition-colors hover:border-solid hover:border-blue"
               >
-                <span className="flex h-8 w-8 flex-none items-center justify-center rounded-full bg-blue text-[14px] text-white">
+                <span className="flex h-8 w-8 flex-none items-center justify-center rounded-full bg-blue text-label text-white">
                   ↓
                 </span>
-                SKIP TO WHAT SHIPPED
+                Skip to what shipped
               </a>
             </div>
 
             <dl className="grid grid-cols-1 gap-6 sm:grid-cols-2 sm:gap-x-8 min-[880px]:[grid-area:meta]">
               {[
-                ["Role", "Frontend Lead & UI Designer"],
+                ["Role", "UI/UX Lead"],
                 ["Sponsor", <Sponsor key="sp" />],
-                ["Duration", "Jan - Jun 2026, 2-week sprints"],
-                ["Tools", <ToolChips key="tc" />],
+                ["Duration", "Jan to Jun 2026 · 8 two-week sprints"],
+                ["Tools", "Figma, React, Tailwind CSS, Vite"],
               ].map(([dt, dd]) => (
                 <div key={dt}>
-                  <dt className="mb-2 font-mono text-[11px] uppercase tracking-[0.12em] text-grayt">{dt}</dt>
-                  <dd className="text-[14px] leading-[1.5]">{dd}</dd>
+                  <dt className="mb-2 text-label font-semibold uppercase tracking-[-0.02em] text-grayt">{dt}</dt>
+                  <dd className="text-label leading-[1.5]">{dd}</dd>
                 </div>
               ))}
             </dl>
@@ -179,47 +160,43 @@ export default function IcoiCaseStudy() {
           />
         </header>
 
-        {/* ================= 01 CONTEXT ================= */}
+        {/* ================= 01 ================= */}
         <section id="context" className="pt-24">
           <Eyebrow n="01" icon={Book}>Context</Eyebrow>
-          <H2>A nonprofit that runs on rules written for lawyers</H2>
+          <H2>The rules were written for lawyers</H2>
           <P>
-            ICOI (Islamic Center of Irvine) is a California nonprofit religious corporation. Who can
-            join, who can vote, who gets suspended, and who sits on the board is not decided by staff
-            preference: it is written into a 17-page amended and restated bylaws document, last
-            signed in 2024.
+            Who can join, who can vote, and who gets suspended at ICOI isn't up to staff. It's
+            written into the bylaws, 27 pages last signed in 2024.
           </P>
           <P>
-            The operational reality was Google Forms feeding a shared Sheet, managed by a handful of
-            volunteers. Every status change was a human typing into a cell. My job on the frontend: make
-            the interface <Hl>enforce what the document says</Hl>, so the humans don't have to remember it.
+            In practice, a few volunteers typed status changes into spreadsheet cells by hand. My
+            job was to make the interface follow the document so the volunteers didn't have to
+            remember it.
           </P>
           <P>
-            We worked as a five-person capstone team (Data Solutions Architecture Group), meeting with
-            ICOI weekly to decode bylaws and member workflows, then shipping working builds every
-            two-week sprint for their feedback. The system was <Hl>built with them, not presented to them</Hl>.
+            We were a five-person capstone team. We met with ICOI every week to go through the
+            bylaws and their workflows, and showed them a working build every two-week sprint.
           </P>
           <BylawsTable />
         </section>
 
-        {/* ================= 02 THE SPREADSHEET ================= */}
+        {/* ================= 02 ================= */}
         <section id="before" className="pt-24">
           <Eyebrow n="02" icon={Table}>The spreadsheet</Eyebrow>
-          <H2>The "before" was a dropdown that contradicted the law</H2>
+          <H2>The dropdown didn't match the bylaws</H2>
           <P>
-            This is the actual membership tracker template the client handed us (data recreated for
-            privacy). Look at the status column's dropdown values, then look at what the bylaws define.
-            They don't match.
+            This is the tracker the client gave us, with the data recreated for privacy. Compare
+            the status column to what the bylaws define.
           </P>
           <BeforeSheet />
           <VerdictTable />
         </section>
 
-        {/* ================= 03 RULES -> INTERFACE ================= */}
+        {/* ================= 03 ================= */}
         <section id="rules" className="pt-24">
-          <Eyebrow n="03" icon={GitFork}>Rules → interface</Eyebrow>
-          <H2>One section, traced from legal text to shipped UI</H2>
-          <P>The hardest translation problem lived in Section 3.4. Here is the trace, exactly as I worked it.</P>
+          <Eyebrow n="03" icon={GitFork}>Rules to screen</Eyebrow>
+          <H2>One section, from legal text to screen</H2>
+          <P>Section 3.4 was the hardest part to translate. This is how I worked through it.</P>
 
           <BylawTrace
             grid
@@ -258,13 +235,13 @@ export default function IcoiCaseStudy() {
             ]}
             means={[
               <>
-                Suspension is <M>time-triggered, not admin-triggered</M>. The system computes it from
-                payment dates. No human types "suspended" into anything.
+                Suspension happens on a timer. It depends on payment dates, so the system calculates
+                it. Nobody types "suspended".
               </>,
               <>
-                Same word, two futures. "Terminated" splits by <M>cause</M>, and the cause changes a
-                member's reinstatement rights. So the data model stores <M>termination type</M>, and{" "}
-                <M>seniority date is a separate field from join date</M>.
+                "Terminated" means two different things. One kind lets you come back with your
+                original seniority. The other makes you start over. So the data model stores which
+                kind, and seniority date is its own field.
               </>,
             ]}
           />
@@ -272,42 +249,36 @@ export default function IcoiCaseStudy() {
           <StateMachine />
 
           <P>
-            The design conclusion that everything above forces:{" "}
-            <Hl>status is a computed fact, not a typed opinion.</Hl>{" "}
-            In the shipped UI, admins never select a status from a dropdown. They record events
-            (payments, approvals, board votes), and the interface derives the status, the countdowns, and
-            the warnings.
+            All of this led to one decision. Admins never pick a status from a dropdown. They
+            record what happened (a payment, an approval, a board vote) and the system works out
+            the status, the countdowns, and the warnings.
           </P>
         </section>
 
-        {/* ================= 04 ONE RULE, TWO MODALS ================= */}
+        {/* ================= 04 ================= */}
         <section id="modals" className="pt-24">
-          <Eyebrow n="04" icon={MultiWindow}>The family model</Eyebrow>
-          <H2>One rule, two different modals</H2>
+          <Eyebrow n="04" icon={MultiWindow}>Family model</Eyebrow>
+          <H2>"Add a family member" turned out to be two features</H2>
           <P>
-            The bylaws also define family memberships, and they hide the hardest design problem in
-            the project. Adding a family member sounds like one feature. The bylaws make it two: a
-            spouse holds their own membership, so linking an existing member must exist. A child
-            under 18 holds no membership at all, so there is nothing to link. Below is the working
-            file where that rule got untangled, notes included.
+            A spouse holds their own membership, so you need to link two existing members. A child
+            under 18 holds no membership, so there's nothing to link. I only found this by reading
+            the bylaws again.
           </P>
 
           <ZoomFigure
             src="/work/icoi/family-modal-exploration.webp"
             alt="Annotated Figma exploration board for the add-family-member modal, showing the spouse and child branches"
-            caption="The exploration board: one modal, two branches. Spouse unlocks Link Existing because both people hold memberships. Child locks to Create New, with the constraint noted where it was discovered."
+            caption="My working file: one modal, two branches. Spouse can link an existing member. Child can only be created new."
           />
 
-          <P>
-            The relation field ended up controlling what the modal is allowed to do. That decision
-            came from the bylaws, not from a UI pattern.
-          </P>
+          <P>The relation field ended up deciding what the modal can do.</P>
+          <FamilyModalDemo />
         </section>
 
         {/* ================= 05 AUDIT TRAIL ================= */}
         <section id="log" className="pt-24">
-          <Eyebrow n="05" icon={ClockRotateRight}>The audit trail</Eyebrow>
-          <H2>The activity log the bylaws quietly demand</H2>
+          <Eyebrow n="05" icon={ClockRotateRight}>Audit trail</Eyebrow>
+          <H2>The bylaws require a paper trail</H2>
           <BylawTrace
             excerpts={[
               {
@@ -323,20 +294,15 @@ export default function IcoiCaseStudy() {
             ]}
             means={
               <>
-                An audit trail isn't a feature request. It's <M>compliance</M>. And §3.4.D appeals depend
-                on evidence of when a status changed and why.
+                The bylaws require a dated record of every membership change, and appeals depend on
+                it. So the activity log was a requirement from the start.
               </>
             }
           />
           <P>
-            The frontend problem: one feed has to hold every kind of event (payments, status
-            transitions, edits, approvals, board actions), attribute each to an admin, and stay scannable
-            for a volunteer who checks it monthly.
-          </P>
-          <P>
-            So every recorded action falls into one color-coded type. The color carries the intent, so
-            the feed stays readable at a glance. Expand a type to see the actions inside it and what each
-            one captures.
+            One feed has to hold payments, status changes, edits, approvals, and board actions, and
+            still be readable for a volunteer who checks it once a month. I gave each type of
+            action its own color so you can scan it.
           </P>
           <ActivityLog />
         </section>
@@ -345,20 +311,19 @@ export default function IcoiCaseStudy() {
         <section id="shipped" className="pt-24">
           <Eyebrow n="06" icon={Rocket}>What shipped</Eyebrow>
           <H2 ref={shippedHeadingRef} tabIndex={-1}>
-            A day in the life of ICOI staff
+            What shipped
           </H2>
           <P>
-            Five screens, one data model. Every number an admin sees is <Hl>computed from the same records</Hl>.
+            Five screens on one data model. Every number an admin sees is calculated from the same
+            records.
           </P>
           <ShippedFeatures />
 
           {/* clear break: the expo is a distinct closing beat, not part of the
               interactive walkthrough, so give it a hairline rule + generous space */}
           <div className="mt-16 border-t border-stroke pt-8">
-            <H3>Presented at the UCI ICS Expo</H3>
-            <P>
-              We presented the finished system at UCI's ICS capstone expo.
-            </P>
+            <H3>UCI ICS Expo</H3>
+            <P>We presented the finished system at the UCI ICS Project Expo 2026.</P>
             <div className="mt-8 grid grid-cols-1 gap-4 md:grid-cols-2">
             {[
               ["expo-booth.jpg", "Our EXPO poster and our booth, presenting."],
@@ -372,7 +337,7 @@ export default function IcoiCaseStudy() {
                   className="m-0 aspect-[3/2]"
                   label={`[ SLOT ] ${img}`}
                 />
-                <figcaption className="mt-2 text-pretty font-mono text-[11px] leading-[1.5] text-grayt">
+                <figcaption className="mt-2 text-pretty text-label leading-[1.5] text-grayt">
                   {alt}
                 </figcaption>
               </figure>
@@ -381,41 +346,27 @@ export default function IcoiCaseStudy() {
           </div>
         </section>
 
-        {/* ================= 07 REFLECTION ================= */}
+        {/* ================= 07 ================= */}
         <section id="reflect" className="pt-24">
           <Eyebrow n="07" icon={LightBulb}>Reflection</Eyebrow>
-          <H2>What this project changed about how I work</H2>
-          <div className="my-10 grid grid-cols-1 items-stretch gap-4 md:grid-cols-3">
-            {REFLECT.map((c) => (
-              <div key={c.k} className="rounded-2xl border border-stroke bg-white p-7">
-                <span className="mb-3 block font-mono text-[11px] uppercase tracking-[0.12em] text-blue-text">
-                  {c.k}
-                </span>
-                <p className="m-0 text-pretty text-[14px] text-prose">{c.p}</p>
-              </div>
-            ))}
-
-            {/* honest miss: the candid third beat — red alert ramp + left rule so it
-                reads as deliberate self-critique, not another win card */}
-            <div className="rounded-2xl border border-red-200 border-l-[3px] border-l-red-500 bg-red-50 p-7">
-              <span className="mb-3 flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.12em] text-red-600">
-                <WarningTriangle width={13} height={13} strokeWidth={2} aria-hidden />
-                Honest miss
-              </span>
-              <p className="m-0 text-pretty text-[14px] text-prose">
-                I originally let admins hand-edit status to catch the system's misses. That was
-                backwards: the humans were the unreliable part. Nobody memorizes 17 pages of rules.
-                So status became read-only, and we fixed the rules instead.
-              </p>
-            </div>
-          </div>
+          <H2>What I'd do differently</H2>
+          <P>
+            Ask for the governing document first. The client's own words had drifted from their
+            bylaws, and the feature list wouldn't have shown me that.
+          </P>
+          <P>If a rule can be calculated, calculate it. Any status a person types goes stale.</P>
+          <P>
+            My first version let admins hand-edit status to catch the system's mistakes. I had it
+            backwards. Nobody memorizes 27 pages of rules. I made status read-only and we fixed the
+            rules instead.
+          </P>
         </section>
       </main>
 
       <footer className="mx-auto max-w-[1080px] px-8 pb-16 pt-24">
         <div className="h-px bg-stroke" />
         <SeeNext current="icoi" />
-        <p className="pt-10 font-mono text-[12px] text-grayt">
+        <p className="pt-10 text-label text-grayt">
           <a href="/#projects" className="text-blue-text">← back to all work</a>
         </p>
       </footer>

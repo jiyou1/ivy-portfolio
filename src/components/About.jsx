@@ -1,9 +1,9 @@
 import { useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
-import { Palette, Component, Frame, Search, Atom, Code, Html5, Wind, GitBranch } from "iconoir-react";
 import SectionLabel from "./SectionLabel";
+import RuneIcon from "./RuneIcon";
 import { SKILLS } from "../data/skills";
-import { BIO, LINKS } from "../data/site";
+import { BIO } from "../data/site";
 
 /* Polaroid stack that fans out on hover AND lets you grab and drag each card.
    Two nested layers keep the two gestures from fighting over the same transform:
@@ -37,7 +37,7 @@ function Polaroid({ photo, z, reduce, onLift }) {
         whileHover={reduce ? undefined : { scale: 1.03 }}
         whileDrag={{ scale: 1.05 }}
         style={{ cursor: "grab" }}
-        className="w-[200px] touch-none rounded-md bg-white p-3 pb-14 shadow-[0_16px_30px_rgba(26,46,102,0.22)] active:cursor-grabbing sm:w-[230px]"
+        className="w-[200px] touch-none rounded-md bg-white p-3 pb-14 shadow-[0_16px_30px_rgba(26,46,102,0.22)] active:cursor-grabbing sm:w-[232px]"
       >
         <div className="aspect-square w-full overflow-hidden rounded-[3px] bg-imgbg">
           <img
@@ -72,7 +72,7 @@ function Polaroids() {
       animate="rest"
       whileHover={reduce ? undefined : "fan"}
       whileTap={reduce ? undefined : "fan"}
-      className="relative mx-auto h-[420px] w-[340px] shrink-0 sm:w-[420px]"
+      className="relative mx-auto h-[420px] w-[340px] shrink-0 sm:w-[420px] lg:mx-0"
       aria-label="Photos of Ivy (hover to fan out, drag to rearrange)"
     >
       {PHOTOS.map((p, i) => (
@@ -82,78 +82,56 @@ function Polaroids() {
   );
 }
 
-// iconoir icon per skill label (used where a sensible match exists)
-const SKILL_ICONS = {
-  "UI/UX DESIGN": Palette,
-  "DESIGN SYSTEMS": Component,
-  "PROTOTYPING": Frame,
-  "USER RESEARCH": Search,
-  "REACT": Atom,
-  "TYPESCRIPT": Code,
-  "HTML/CSS": Html5,
-  "TAILWIND CSS": Wind,
-  "GIT": GitBranch,
-};
+const SKILL_GROUPS = [
+  ["Design", "glass-pencil", "pink", SKILLS.design],
+  ["Research", "glass-magnifying-glass-2", "sky", SKILLS.research],
+  ["Frontend", "glass-code", "mint", SKILLS.frontend],
+];
 
-/* Interactive skill chip (spec §4.2). A real <button>: clicking scrolls to the
-   works grid and filters it. */
-function SkillChip({ label, onSelect }) {
-  const Icon = SKILL_ICONS[label];
+/* Two columns from the top of the section: eyebrow, statement, copy and
+   skills on the shared left edge; the photo stack sits beside the headline on
+   the right (same text-left / visual-right composition as the hero). */
+export default function About() {
+  const [lead, ...rest] = BIO;
   return (
-    <button
-      type="button"
-      onClick={() => onSelect(label)}
-      className="glass inline-flex cursor-pointer items-center gap-1.5 rounded-full px-4 py-2 text-[10px] font-semibold tracking-[0.08em] text-ink transition-[color,transform] duration-150 hover:text-blue active:scale-[0.97] focus-visible:text-blue focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue focus-visible:ring-offset-2"
-    >
-      {Icon && <Icon width={13} height={13} strokeWidth={2} aria-hidden />}
-      {label}
-    </button>
-  );
-}
+    <section id="about" className="relative mx-auto w-full max-w-[1200px] px-8">
+      <div className="grid grid-cols-1 items-start gap-16 lg:grid-cols-[minmax(0,1fr)_420px]">
+        <div>
+          <SectionLabel icon="glass-circle-person" hue="grape">About me</SectionLabel>
+          <h2 className="mt-4 text-[2.25rem] font-normal leading-[1.1] sm:text-[3.5rem]">{lead}</h2>
 
-export default function About({ onSkill }) {
-  return (
-    <section id="about" className="relative px-5 py-20 sm:px-10 lg:px-16">
-      <div className="flex flex-col gap-16 lg:flex-row lg:items-start">
-        <Polaroids />
+          {rest.map((p) => (
+            <p key={p.slice(0, 24)} className="mt-8 max-w-[65ch] text-[1.25rem] leading-[1.6] text-ink/80">
+              {/* each sentence starts on its own line */}
+              {p.match(/[^.]+\./g).map((sentence) => (
+                <span key={sentence} className="block">
+                  {sentence.trim()}
+                </span>
+              ))}
+            </p>
+          ))}
 
-        {/* 8pt rhythm: eyebrow hugs the heading (8px); larger gaps break groups */}
-        <div className="max-w-2xl">
-          <SectionLabel>ABOUT ME <span className="align-middle text-[18px]">☺</span></SectionLabel>
-          <h2 className="mt-2 text-[2rem] font-bold tracking-[-0.02em] sm:text-[2.75rem]">
-            Designer who ships.
-          </h2>
-          <div className="mt-6 space-y-4">
-            {BIO.map((p) => (
-              <p key={p.slice(0, 24)} className="leading-[1.7] text-ink/90">
-                {p}
-              </p>
+          {/* skills: 3 columns, each under a real heading */}
+          <div className="mt-12 grid max-w-[65ch] grid-cols-1 gap-8 sm:grid-cols-3">
+            {SKILL_GROUPS.map(([group, icon, hue, items]) => (
+              <div key={group}>
+                <h3 className="inline-flex items-center gap-2 text-[1.25rem] font-normal">
+                  <RuneIcon id={icon} size={24} hue={hue} />
+                  {group}
+                </h3>
+                <ul className="mt-4">
+                  {items.map((t) => (
+                    <li key={t} className="text-body leading-[1.8] text-ink">
+                      {t}
+                    </li>
+                  ))}
+                </ul>
+              </div>
             ))}
           </div>
-
-          <p className="mt-8 text-[11px] font-semibold tracking-[0.12em] text-grayt">DESIGN</p>
-          <div className="mt-3 flex flex-wrap gap-3">
-            {SKILLS.design.map((t) => (
-              <SkillChip key={t} label={t} onSelect={onSkill} />
-            ))}
-          </div>
-
-          <p className="mt-6 text-[11px] font-semibold tracking-[0.12em] text-grayt">ENGINEERING</p>
-          <div className="mt-3 flex flex-wrap gap-3">
-            {SKILLS.engineering.map((t) => (
-              <SkillChip key={t} label={t} onSelect={onSkill} />
-            ))}
-          </div>
-
-          <p className="mt-8 text-[11px] font-semibold tracking-[0.12em] text-grayt">FIND ME</p>
-          <ul className="mt-3 space-y-2 text-sm">
-            <li><span className="mr-3 font-semibold text-blue-text">LinkedIn</span><a className="hover:text-blue-text" href={LINKS.linkedin} target="_blank" rel="noreferrer">linkedin.com/in/jiyouivylee</a></li>
-            <li><span className="mr-3 font-semibold text-blue-text">Instagram</span><a className="hover:text-blue-text" href={LINKS.instagram} target="_blank" rel="noreferrer" aria-label="Instagram">instagram.com/ee.jyoo</a></li>
-            <li><span className="mr-3 font-semibold text-blue-text">Email</span><a className="hover:text-blue-text" href={LINKS.email}>jiyoul@uci.edu</a></li>
-            <li><span className="mr-3 font-semibold text-blue-text">Resume</span><a className="hover:text-blue-text" href={LINKS.resume} target="_blank" rel="noreferrer">PDF download ↓</a></li>
-            <li><span className="mr-3 font-semibold text-blue-text">Design Documentation</span><a className="hover:text-blue-text" href={LINKS.notion} target="_blank" rel="noreferrer">Notion ↗</a></li>
-          </ul>
         </div>
+
+        <Polaroids />
       </div>
     </section>
   );

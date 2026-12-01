@@ -302,13 +302,10 @@ export default function Branding() {
 
   return (
     <section id="branding" className="relative px-5 py-20 sm:px-10 lg:px-16">
-      <SectionLabel>BRANDING</SectionLabel>
+      <SectionLabel>Branding</SectionLabel>
       <h2 className="mt-3 text-[2rem] font-bold tracking-[-0.02em] sm:text-[2.75rem]">
-        Identity, on and off the grid.
+        Brand identity and social design
       </h2>
-      <p className="mt-4 max-w-2xl text-ink/90">
-        Identity systems and social design, from client work to my own grid.
-      </p>
 
       <div className="mt-14 flex flex-wrap justify-center gap-x-10 gap-y-14 sm:gap-x-12">
         {FOLDERS.map((f) => (

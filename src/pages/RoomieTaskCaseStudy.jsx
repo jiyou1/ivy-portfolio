@@ -1,7 +1,6 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
-import { animate, useInView, useReducedMotion } from "framer-motion";
-import { ChatLines, Home, Wallet, Notes, Search, CheckCircle, WarningTriangle } from "iconoir-react";
+import { ChatLines, Home, Wallet, Notes } from "iconoir-react";
 import SageMesh from "../components/roomietask/SageMesh";
 import GroupChat from "../components/roomietask/GroupChat";
 import Toc from "../components/icoi/Toc";
@@ -43,10 +42,10 @@ const OLIVE_TOKENS = {
 
 const TOC_SECTIONS = [
   ["01", "context", "Context"],
-  ["02", "research", "Listening first"],
-  ["03", "tried", "Everyone already tried"],
-  ["04", "foundso", "Found → So"],
-  ["05", "testing", "Usability testing"],
+  ["02", "research", "Research"],
+  ["03", "tried", "Workarounds"],
+  ["04", "foundso", "Responses"],
+  ["05", "testing", "Testing"],
   ["06", "app", "The app"],
   ["07", "reflect", "Reflection"],
 ];
@@ -54,14 +53,14 @@ const TOC_SECTIONS = [
 /* ---------- prose scaffolding (prose caps at 760px; media spans 1080) ---------- */
 function Eyebrow({ n, children }) {
   return (
-    <span className="inline-flex items-center gap-2 font-mono text-[12px] uppercase tracking-[0.14em]">
-      {n && <span className="text-stroke-2">{n}</span>}
-      <span className="font-semibold text-blue-text">{children}</span>
+    <span className="inline-flex items-center gap-2 text-label font-semibold uppercase tracking-[-0.02em]">
+      {n && <span aria-hidden="true" className="text-stroke-2">{n}</span>}
+      {children && <span className="font-semibold text-blue-text">{children}</span>}
     </span>
   );
 }
 const H2 = ({ children, ...rest }) => (
-  <h2 className="mb-4 mt-4 max-w-[880px] text-balance text-[28px] font-extrabold leading-tight tracking-[-0.02em] text-ink" {...rest}>
+  <h2 className="mb-4 mt-4 max-w-[880px] text-balance text-[28px] font-normal leading-tight tracking-[-0.03em] text-ink" {...rest}>
     {children}
   </h2>
 );
@@ -69,107 +68,14 @@ const H3 = ({ children }) => (
   <h3 className="mb-1 mt-4 text-[18px] font-semibold text-ink">{children}</h3>
 );
 const P = ({ children }) => (
-  <p className="mb-4 max-w-[760px] text-pretty text-[16px] leading-[1.65] text-prose">{children}</p>
+  <p className="mb-4 max-w-[65ch] text-body leading-[1.6] text-prose">{children}</p>
 );
 
-const STATS = [
-  ["41", "survey responses, fielded April 2026"],
-  ["34", "respondents currently living with roommates"],
-  ["30 of 34", "do the undone task themselves rather than bring it up"],
-  ["40%+", "rely on reminders that get ignored or forgotten"],
-];
-
-/* survey findings, one card each */
-const FINDINGS = [
-  {
-    k: "CONFLICT GETS ABSORBED, NOT RESOLVED",
-    body: "30 of 34 respondents said they do the undone task themselves rather than confront anyone. The problem is often invisible to the people creating it.",
-  },
-  {
-    k: "TALKING WORKS, UNTIL IT DOESN'T",
-    body: "In-person conversation was the most common resolution method, but effectiveness ratings split hard: some rated it 5 of 5, others said talking does nothing. A tool can't assume face-to-face fixes things.",
-  },
-  {
-    k: "REMINDERS WITHOUT FOLLOW-THROUGH JUST BECOME NAGGING",
-    body: "Over 40% rely on reminders, yet respondents reported they're ignored or forgotten. Reminders need confirmation and escalation, not repetition.",
-  },
-];
-
-const TESTING_STATS = [
-  ["5", "moderated sessions, May 2026"],
-  ["23", "of 25 task runs completed"],
-  ["1 or 2", "of 5, difficulty rating for most tasks"],
-];
-
-/* earthy accents on cream — one per stat, all AA at this size on #EFEDE0 */
-const STAT_COLORS = ["#565E2A", "#A4512E", "#3E6B5C", "#7A4A6B"];
-
-/* counts 0 → value when scrolled into view; static under reduced motion.
-   `delay` staggers the strip left-to-right so the loading reads as a sequence. */
-function StatNumber({ value, delay = 0 }) {
-  const ref = useRef(null);
-  // fire only once the numeral itself is fully on screen, so the count isn't
-  // already finished while the strip is still entering the viewport
-  const inView = useInView(ref, { once: true, amount: 1 });
-  const reduce = useReducedMotion();
-  const num = parseInt(value, 10);
-  const suffix = value.replace(/^\d+/, "");
-  const [display, setDisplay] = useState(0);
-
-  useEffect(() => {
-    if (!inView) return;
-    if (reduce) return setDisplay(num);
-    const controls = animate(0, num, {
-      duration: 1.6,
-      delay,
-      ease: "easeOut",
-      onUpdate: (v) => setDisplay(Math.round(v)),
-    });
-    return () => controls.stop();
-  }, [inView, num, reduce, delay]);
-
-  return (
-    <span
-      ref={ref}
-      className="inline-block transition-all duration-500 ease-out"
-      style={
-        reduce
-          ? undefined
-          : { opacity: inView ? 1 : 0, transform: inView ? "none" : "translateY(10px)", transitionDelay: `${delay}s` }
-      }
-    >
-      {display}
-      {suffix}
-    </span>
-  );
-}
-
 const RIVALS = [
-  [ChatLines, "GROUP CHATS", `"Whose turn is it?" scrolls away by lunch. Nothing is actually tracked.`],
-  [Home, "FLATASTIC", "Household management, but completed chores are not clearly reflected on the main dashboard."],
-  [Wallet, "SPLITWISE", "Handles money, but not chores, supplies, or whose turn it is."],
-  [Notes, "WHITEBOARDS", "Easy to write, easy to ignore, no reminders when it's missed."],
-];
-
-/* usability insights: claim, evidence, and (where participants said it best)
-   the verbatim words. Participants are anonymized as P1 to P5. */
-const INSIGHTS = [
-  {
-    k: "SUCCESS NEEDS A RECEIPT",
-    body: "4 of 5 participants completed actions correctly, then doubted it. With no confirmation, people assume system failure, not success.",
-    quotes: [
-      ["Did I do it?", "P4"],
-      ["I think I did it.", "P3"],
-    ],
-  },
-  {
-    k: "IF IT LOOKS EDITABLE, PEOPLE WILL TRY",
-    body: "Every participant attempted to interact with prefilled or inactive fields. Affordances promised interaction the prototype didn't deliver.",
-  },
-  {
-    k: "HIERARCHY BEATS LABELS",
-    body: "Users navigated by visual weight: one suggested the expenses balance summary belongs above the transaction list because that's what people open the page for; another paused at an inconsistent add button across screens.",
-  },
+  [ChatLines, "Group chats", "Nothing is tracked, and it scrolls away."],
+  [Home, "Flatastic", "Finished chores don't show clearly on the main dashboard."],
+  [Wallet, "Splitwise", "Handles money, but not chores or supplies."],
+  [Notes, "Whiteboards", "Easy to write on, easy to ignore, no reminders."],
 ];
 
 /* insight → design response, one line each */
@@ -187,12 +93,6 @@ const BEATS = [
   { t: "See whose turn it is", d: "Chores with rotation and visible contributions, no one keeps score alone.", img: "beat-2.png" },
   { t: "Split without the awkward", d: "Expenses with the balance above transactions, settled transparently.", img: "beat-3.png" },
   { t: "Never run out, never nag", d: "Shared supplies and gentle nudges that flag overdue tasks until done.", img: "beat-4.png" },
-];
-
-const REFLECT = [
-  [Search, "RESEARCH FIRST", `Research defines the problem worth solving, and that's more valuable than any pixel-perfect interface.`],
-  [CheckCircle, "TEST EARLY", "4 of 5 testers doubted a task they had completed correctly. No amount of visual polish fixes a missing confirmation state; only testing finds it."],
-  [WarningTriangle, "HONEST MISS", "We designed every screen and forgot the way back. Both failed test tasks were navigation, so home is now one tap from everywhere."],
 ];
 
 export default function RoomieTaskCaseStudy() {
@@ -230,67 +130,60 @@ export default function RoomieTaskCaseStudy() {
           centered content never slides under the numerals */}
       <div className="min-[880px]:pl-[256px]">
         <nav className="mx-auto max-w-[1080px] px-8 pt-8">
-          <Link to="/" className="font-mono text-[13px] text-grayt transition-colors hover:text-ink">
+          <Link to="/" className="text-label text-grayt transition-colors hover:text-ink">
             ← back to home page
           </Link>
         </nav>
 
-        <main className="mx-auto max-w-[1080px] px-8">
+        <main id="main" className="mx-auto max-w-[1080px] px-8">
           {/* ================= HERO ================= */}
           <header className="pt-16">
             <div className="grid grid-cols-1 items-start gap-16 min-[880px]:[grid-template-columns:1.2fr_1fr]">
               <div>
                 <Eyebrow>Case study</Eyebrow>
-                <h1 className="mt-4 font-instrument text-[clamp(44px,6.5vw,72px)] font-normal leading-[1.06] tracking-[-0.015em] text-ink">
-                  Four tools, 30 silent roommates, one calm home base.
+                <h1 className="mt-4 text-[clamp(44px,6.5vw,72px)] font-normal leading-[1.06] tracking-[-0.015em] text-ink">
+                  Roommates don't fight about chores. They go quiet.
                 </h1>
                 <dl className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2 sm:gap-x-8">
-                  {/* Role spans both columns: it names the actual scope of work */}
-                  <div className="sm:col-span-2">
-                    <dt className="mb-1.5 font-mono text-[11px] uppercase tracking-[0.12em] text-grayt">Role</dt>
-                    <dd className="max-w-[560px] text-[14px] leading-[1.5] text-ink">
-                      Chores flow design (list, creation, assignment, completion states), research
-                      operations (task plan, session template, milestone structure), and design
-                      system alignment across the three designers.
-                    </dd>
-                  </div>
                   {[
-                    ["Team", "Team of six · INF 132 (UCI HCI studio)"],
-                    ["Duration", "10 weeks · Spring 2026"],
-                    ["Tools", "Figma, surveys & interviews, usability testing"],
-                  ].map(([dt, dd]) => (
-                    <div key={dt}>
-                      <dt className="mb-1.5 font-mono text-[11px] uppercase tracking-[0.12em] text-grayt">{dt}</dt>
-                      <dd className="max-w-[260px] text-[14px] leading-[1.5] text-ink">{dd}</dd>
+                    ["Role", "UX Researcher", false],
+                    [
+                      "Scope",
+                      "Chores flow (list, creation, assignment, completion states) · Research operations (task plan, session template, milestone structure) · Design system alignment across three designers",
+                      true,
+                    ],
+                    ["Team", "Team of six", false],
+                    ["Duration", "10 weeks · Spring 2026", false],
+                    ["Tools", "Figma, FigJam", false],
+                  ].map(([dt, dd, wide]) => (
+                    <div key={dt} className={wide ? "sm:col-span-2" : undefined}>
+                      <dt className="mb-1.5 text-label font-semibold uppercase tracking-[-0.02em] text-grayt">{dt}</dt>
+                      <dd className={(wide ? "max-w-[560px]" : "max-w-[260px]") + " text-label leading-[1.5] text-ink"}>{dd}</dd>
                     </div>
                   ))}
                 </dl>
               </div>
 
               <div className="pt-2">
-                <p className="mb-6 text-pretty text-[17px] leading-[1.55] text-ink">
-                  {`Roommates don't fight about chores. They go quiet about them. RoomieTask is a mobile home base for chores, expenses, supplies, and reminders, designed from research into why the frustration stays invisible: 30 of the 34 roommates we surveyed would rather just do the task themselves than bring it up.`}
+                <p className="mb-4 text-[17px] leading-[1.55] text-ink">
+                  We surveyed 41 people about living with roommates. 34 of them currently do. I
+                  expected stories about arguments. What we got was silence: 30 of those 34 said
+                  they just do the undone chore themselves and never mention it.
                 </p>
-                <div className="mb-6 flex flex-wrap gap-2">
-                  <span className="inline-flex items-center rounded-full border border-blue-text bg-blue px-4 py-2 font-mono text-[12px] text-white">
-                    Research-led
-                  </span>
-                  <span className="inline-flex items-center rounded-full border border-stroke bg-white px-4 py-2 font-mono text-[12px] text-ink">
-                    Tested with 5 roommates
-                  </span>
-                  <span className="inline-flex items-center rounded-full border border-stroke bg-white px-4 py-2 font-mono text-[12px] text-ink">
-                    INF 132 · UCI
-                  </span>
-                </div>
+                <p className="mb-6 text-[17px] leading-[1.55] text-ink">
+                  So the problem wasn't conflict. It was that nobody could see who was doing what.
+                  RoomieTask is a mobile app for chores, expenses, and supplies, designed around
+                  that one finding.
+                </p>
                 <a
                   href="#app"
                   onClick={onSkip}
-                  className="inline-flex items-center gap-3.5 rounded-full border-[1.5px] border-dashed border-stroke-2 bg-white/50 py-2.5 pl-2.5 pr-6 font-mono text-[12px] font-semibold tracking-[0.1em] text-ink transition-colors hover:border-solid hover:border-blue"
+                  className="inline-flex items-center gap-3.5 rounded-full border-[1.5px] border-dashed border-stroke-2 bg-white/50 py-2.5 pl-2.5 pr-6 text-label font-semibold text-ink transition-colors hover:border-solid hover:border-blue"
                 >
-                  <span className="flex h-8 w-8 flex-none items-center justify-center rounded-full bg-blue text-[14px] text-white">
+                  <span className="flex h-8 w-8 flex-none items-center justify-center rounded-full bg-blue text-label text-white">
                     ↓
                   </span>
-                  SKIP TO THE APP
+                  Skip to the app
                 </a>
               </div>
             </div>
@@ -305,180 +198,102 @@ export default function RoomieTaskCaseStudy() {
             />
           </header>
 
-          {/* ================= 01 CONTEXT ================= */}
+          {/* ================= 01 ================= */}
           <section id="context" className="pt-6">
             <Eyebrow n="01">Context</Eyebrow>
             <H2>When household responsibilities pile up, there's no shared place to land them.</H2>
-            <P>
-              {`RoomieTask is a mobile home base for shared living: chores, expenses, supplies, and reminders in one place. It exists because coordination between roommates keeps failing in the same predictable ways:`}
-            </P>
-            <ul className="my-4 max-w-[760px] space-y-3 text-[16px] leading-[1.6] text-prose">
-              {[
-                ["No central place to coordinate.", "Chores, money, and supplies live in scattered texts, so nothing is actually tracked."],
-                ["Communication gets lost in the group chat.", "Reminders get buried, tasks get forgotten, and “whose turn is it” scrolls away by lunch."],
-                ["Effort is invisible, so it feels unfair.", "Without a shared record of who did what, the work falls on whoever cares most."],
-                ["Money is awkward.", "Nobody wants to be the one chasing roommates to pay their share."],
-              ].map(([b, d]) => (
-                <li key={b} className="flex gap-3">
-                  <span aria-hidden className="mt-2 h-1.5 w-1.5 flex-none rounded-full bg-blue" />
-                  <span><b className="font-semibold text-ink">{b}</b> {d}</span>
-                </li>
-              ))}
-            </ul>
-          </section>
-
-          {/* ================= 02 THE RESEARCH ================= */}
-          <section id="research" className="pt-24">
-            <Eyebrow n="02">The research</Eyebrow>
-            <H2>Listening first</H2>
-            {/* the problem statement we committed to, verbatim */}
+            {/* the original problem statement, verbatim */}
             <blockquote className="my-6 max-w-[760px] rounded-r-xl border border-l-[3px] border-stroke border-l-blue bg-white px-7 py-6">
-              <p className="m-0 text-[16px] italic leading-[1.65] text-legal">
+              <p className="m-0 text-body italic leading-[1.65] text-legal">
                 "As a person living with roommates, when household responsibilities pile up, it is
                 frustrating to stay on top of chores, expenses, and shared supplies because there is
                 no central place to coordinate and communication gets lost in group chats."
               </p>
-              <footer className="mt-3 font-mono text-[12px] text-grayt">The problem statement we committed to.</footer>
+              <footer className="mt-3 text-label text-grayt">The problem statement we committed to.</footer>
             </blockquote>
+          </section>
+
+          {/* ================= 02 ================= */}
+          <section id="research" className="pt-24">
+            <Eyebrow n="02">Research</Eyebrow>
+            <H2>The person doing the work is the only one who knows</H2>
+            <P>Three things came out of the survey.</P>
             <P>
-              We started by asking, not sketching: a survey fielded in April 2026 drew 41 responses,
-              34 of them from people currently living with roommates. Three findings shaped
-              everything that came after.
-            </P>
-
-            {/* 4-stat strip, hairline rules */}
-            <div className="my-6 flex flex-wrap gap-6 border-y border-stroke py-6">
-              {STATS.map(([big, small], i) => (
-                <div key={small} className="w-[252px]">
-                  <b
-                    className="block text-[26px] font-extrabold tracking-[-0.02em]"
-                    style={{ color: STAT_COLORS[i % STAT_COLORS.length] }}
-                  >
-                    <StatNumber value={big} delay={i * 0.15} />
-                  </b>
-                  <span className="mt-1 block text-[13px] leading-[1.5] text-grayt">{small}</span>
-                </div>
-              ))}
-            </div>
-
-            {/* three findings, one card each */}
-            <div className="my-6 grid grid-cols-1 gap-6 md:grid-cols-3">
-              {FINDINGS.map((f) => (
-                <div key={f.k} className="rounded-2xl border border-stroke bg-white p-6">
-                  <p className="font-mono text-[11px] font-semibold tracking-[0.08em] text-blue-text">{f.k}</p>
-                  <p className="mt-3 text-[13px] leading-[1.6] text-prose">{f.body}</p>
-                </div>
-              ))}
-            </div>
-
-            {/* affinity-mapping block */}
-            <H3>Synthesis: affinity mapping</H3>
-            <P>
-              To turn raw research into a design direction, I ran an affinity mapping session. Nineteen
-              pain points from our surveys and interviews went up as individual notes, then grouped by
-              theme into three clusters: Unequal effort (12 of 19), Tracking breakdowns (4 of 19), and
-              Awkward communication (3 of 19).
+              Most people absorb the problem. 30 of 34 do the task themselves rather than bring it
+              up, so the roommate causing it often has no idea.
             </P>
             <P>
-              Unequal effort dominated by a wide margin, and that set the project's guiding principle:
-              fairness. Before a single screen was designed, each cluster was translated into a concrete
-              design response, so the interface answered a real, prioritized need rather than a hunch:
-              attribute every completion, automate rotation, and keep everything in one shared place.
+              Talking works for some people and not at all for others. Some rated it 5 out of 5.
+              Others said it does nothing.
+            </P>
+            <P>
+              Reminders get ignored. Over 40% rely on them, and they told us the reminders are
+              forgotten anyway.
+            </P>
+
+            <H3>Sorting 19 pain points</H3>
+            <P>
+              I ran the affinity mapping session. 19 pain points from the surveys and interviews
+              went up as notes and I grouped them. 12 were about unequal effort. 4 were about
+              tracking. Only 3 were about awkward conversations.
+            </P>
+            <P>
+              That surprised me. I assumed the hard part was talking. It turned out the hard part
+              was fairness, so every screen had to answer that first.
             </P>
             <ZoomFigure
               src={ASSETS + "affinity-map.png"}
               alt="Affinity map: nineteen research pain points clustered into Unequal effort, Tracking breakdowns, and Awkward communication, each with a written design response"
               aspect="1886 / 1206"
-              caption="Nineteen pain points clustered into three walls, sized by count, each answered with a written design response before any UI existed. Click to zoom."
+              caption="Click to zoom."
             />
 
           </section>
 
-          {/* ================= 03 EVERYONE ALREADY TRIED ================= */}
+          {/* ================= 03 ================= */}
           <section id="tried" className="pt-24">
-            <Eyebrow n="03">Everyone already tried</Eyebrow>
-            <H2>Four coping tools, four different failures</H2>
-            <P>
-              Nobody we studied was waiting for a solution; they had all improvised one already. Each
-              fails in its own way, and the failures are the requirements.
-            </P>
+            <Eyebrow n="03">Workarounds</Eyebrow>
+            <H2>Everyone had already built a workaround</H2>
             <div className="my-6 grid grid-cols-1 gap-6 sm:grid-cols-2 md:grid-cols-4">
               {RIVALS.map(([Icon, k, body]) => (
                 <div key={k} className="rounded-2xl border border-stroke bg-white px-5 py-6">
                   <Icon width={22} height={22} strokeWidth={1.8} className="mb-3 text-blue" aria-hidden />
-                  <p className="font-mono text-[11px] font-semibold tracking-[0.12em] text-blue-text">{k}</p>
-                  <p className="mt-3 text-[13px] leading-[1.6] text-prose">{body}</p>
+                  <p className="text-label font-semibold tracking-[0.12em] text-blue-text">{k}</p>
+                  <p className="mt-3 text-label leading-[1.6] text-prose">{body}</p>
                 </div>
               ))}
             </div>
           </section>
 
-          {/* ================= 04 FOUND → SO ================= */}
+          {/* ================= 04 ================= */}
           <section id="foundso" className="pt-24">
-            <Eyebrow n="04">Found → So</Eyebrow>
-            <H2>Roommates don't want a manager. They want things to feel fair.</H2>
-            <P>
-              Every design decision is a reply to something a roommate actually said. So here it is as
-              the conversation it always was:
-            </P>
+            <Eyebrow n="04">Responses</Eyebrow>
+            <H2>What they said, and what we built</H2>
             <GroupChat />
+            <p className="mt-3 text-caption text-grayt">Paraphrased from survey responses.</p>
           </section>
 
-          {/* ================= 05 USABILITY TESTING ================= */}
+          {/* ================= 05 ================= */}
           <section id="testing" className="pt-24">
-            <Eyebrow n="05">Usability testing</Eyebrow>
-            <H2>Five people, twenty-five tasks</H2>
+            <Eyebrow n="05">Testing</Eyebrow>
+            <H2>"Did I do it?"</H2>
             <P>
-              Five moderated sessions in May 2026, each running scenario-based tasks across
-              onboarding, the dashboard, chores, expenses, and shopping. 23 of 25 task runs
-              completed. Most tasks rated 1 or 2 of 5 for difficulty, with times ranging from 7
-              seconds to 2 minutes.
+              We ran 5 moderated sessions in May 2026. People finished 23 of 25 tasks, which sounds
+              great. But 4 of 5 participants completed a task correctly and then weren't sure they
+              had.
+            </P>
+            <P>Nothing on screen told them it worked.</P>
+            <P>
+              Everyone also tried to tap fields that were prefilled or inactive. They looked
+              editable, so people assumed they were.
+            </P>
+            <P>
+              Both failed tasks were on the dashboard. One participant couldn't find her way back
+              to it and gave up.
             </P>
 
-            <div className="my-6 flex flex-wrap gap-6 border-y border-stroke py-6">
-              {TESTING_STATS.map(([big, small], i) => (
-                <div key={small} className="w-[252px]">
-                  <b
-                    className="block text-[26px] font-extrabold tracking-[-0.02em]"
-                    style={{ color: STAT_COLORS[i % STAT_COLORS.length] }}
-                  >
-                    <StatNumber value={big} delay={i * 0.15} />
-                  </b>
-                  <span className="mt-1 block text-[13px] leading-[1.5] text-grayt">{small}</span>
-                </div>
-              ))}
-            </div>
-
-            <div className="my-6 grid grid-cols-1 gap-6 md:grid-cols-3">
-              {INSIGHTS.map((c) => (
-                <div key={c.k} className="rounded-2xl border border-stroke bg-white p-6">
-                  <p className="font-mono text-[11px] font-semibold tracking-[0.08em] text-blue-text">{c.k}</p>
-                  <p className="mt-3 text-[13px] leading-[1.6] text-prose">{c.body}</p>
-                  {c.quotes?.map(([q, who]) => (
-                    <blockquote key={who} className="mt-3 border-l-2 border-stroke-2 pl-3">
-                      <p className="m-0 text-[13px] italic leading-[1.5] text-legal">"{q}"</p>
-                      <footer className="mt-0.5 font-mono text-[11px] text-grayt">
-                        <cite className="not-italic">{who}</cite>
-                      </footer>
-                    </blockquote>
-                  ))}
-                </div>
-              ))}
-            </div>
-
-            {/* the honest failure, given its own weight */}
-            <div className="my-6 max-w-[760px] rounded-r-xl border border-l-[3px] border-stroke bg-white px-7 py-6" style={{ borderLeftColor: "#A4512E" }}>
-              <p className="m-0 font-mono text-[11px] font-semibold uppercase tracking-[0.12em]" style={{ color: "#A4512E" }}>
-                The honest failure
-              </p>
-              <p className="mb-0 mt-3 text-[15px] leading-[1.65] text-prose">
-                Both incomplete tasks involved the dashboard. One participant couldn't find her way
-                back to it at all and gave up. Navigation back to home was a real gap, not a nitpick.
-              </p>
-            </div>
-
-            <H3>What changed</H3>
-            <ul className="my-4 max-w-[760px] space-y-3 text-[15px] leading-[1.6] text-prose">
+            <H3>What we changed</H3>
+            <ul className="my-4 max-w-[760px] space-y-3 text-label leading-[1.6] text-prose">
               {CHANGES.map(([b, d]) => (
                 <li key={b} className="flex gap-3">
                   <span aria-hidden className="mt-2 h-1.5 w-1.5 flex-none rounded-full bg-blue" />
@@ -489,16 +304,13 @@ export default function RoomieTaskCaseStudy() {
 
           </section>
 
-          {/* ================= 06 THE APP ================= */}
+          {/* ================= 06 ================= */}
           <section id="app" className="pt-24">
             <Eyebrow n="06">The app</Eyebrow>
             <H2 ref={appHeadingRef} tabIndex={-1}>
-              One calm place for chores, money, and supplies
+              The app
             </H2>
-            <P>
-              A mobile home base with four jobs: Chores, Expenses, Supplies, Reminders. The tone is the
-              design: gentle, fair, and never a manager.
-            </P>
+            <P>Four jobs in one place: chores, expenses, supplies, reminders.</P>
 
             {/* hero 3-up stands in until the app recording is exported */}
             <Slot
@@ -513,40 +325,37 @@ export default function RoomieTaskCaseStudy() {
             <div className="my-8 flex flex-col gap-8">
               {BEATS.map((b, i) => (
                 <div key={b.t} className="flex gap-5">
-                  <span className="flex h-8 w-8 flex-none items-center justify-center rounded-full border-[1.5px] border-stroke-2 bg-white font-mono text-[14px] font-semibold text-blue-text">
+                  <span className="flex h-8 w-8 flex-none items-center justify-center rounded-full border-[1.5px] border-stroke-2 bg-white text-label font-semibold text-blue-text">
                     {i + 1}
                   </span>
                   <div className="min-w-0 flex-1">
                     <h3 className="mt-1 text-[18px] font-semibold text-ink">{b.t}</h3>
-                    <p className="mb-0 mt-2 max-w-[760px] text-[15px] leading-[1.6] text-prose">{b.d}</p>
+                    <p className="mb-0 mt-2 max-w-[760px] text-label leading-[1.6] text-prose">{b.d}</p>
                   </div>
                 </div>
               ))}
             </div>
           </section>
 
-          {/* ================= 07 REFLECTION ================= */}
+          {/* ================= 07 ================= */}
           <section id="reflect" className="pt-24">
             <Eyebrow n="07">Reflection</Eyebrow>
-            <H2>What this quarter left with me</H2>
-            <div className="my-6 grid grid-cols-1 gap-6 md:grid-cols-3">
-              {REFLECT.map(([Icon, k, body]) => (
-                <div key={k} className="rounded-2xl border border-stroke bg-white px-6 py-7">
-                  <p className="flex items-center gap-2 font-mono text-[11px] font-semibold tracking-[0.12em] text-blue-text">
-                    <Icon width={13} height={13} strokeWidth={2} aria-hidden />
-                    {k}
-                  </p>
-                  <p className="mt-3 text-[13px] leading-[1.6] text-prose">{body}</p>
-                </div>
-              ))}
-            </div>
+            <H2>What I'd tell myself at the start</H2>
+            <P>
+              Test earlier. 4 of 5 people doubted a task they got right. I would not have found
+              that by looking at the screens.
+            </P>
+            <P>
+              We designed every screen and forgot the way back. Both failed tasks were navigation.
+              Home is now one tap from anywhere.
+            </P>
           </section>
         </main>
 
         <footer className="mx-auto max-w-[1080px] px-8 pb-16 pt-24">
           <div className="h-px bg-stroke" />
           <SeeNext current="roomietask" />
-          <p className="pt-10 font-mono text-[12px] text-grayt">
+          <p className="pt-10 text-label text-grayt">
             <a href="/#projects" className="text-blue-text hover:underline">
               ← back to all work
             </a>

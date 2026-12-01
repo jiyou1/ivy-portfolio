@@ -109,10 +109,9 @@ export default function StateMachine() {
       </svg>
 
       <figcaption className="mt-6 border-t border-stroke pt-5">
-        <p className="text-pretty font-mono text-[11px] leading-[1.8] text-grayt">
-          <span className="font-semibold text-st-bad">One edge the bylaws never define.</span>{" "}
-          §3.2.B calls the voting clock "continuous" but never says whether a suspension resets it. The
-          document couldn't answer, so the team had to.
+        <p className="text-pretty text-label leading-[1.8] text-grayt">
+          The bylaws say the voting clock is "continuous" but never say whether a suspension resets
+          it. The document couldn't answer that, so the team had to decide.
         </p>
       </figcaption>
     </figure>

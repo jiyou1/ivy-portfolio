@@ -62,7 +62,7 @@ export function ToolChips() {
   return (
     <ul className="flex flex-col gap-2">
       {TOOLS.map(([name, logo]) => (
-        <li key={name} className="flex items-center gap-2.5 text-[14px] leading-none text-ink">
+        <li key={name} className="flex items-center gap-2.5 text-label leading-none text-ink">
           <span className={chip}>{logo}</span>
           {name}
         </li>
@@ -76,7 +76,7 @@ export function Sponsor() {
   return (
     <div className="flex items-start gap-3">
       {failed ? (
-        <span className="glass flex h-11 w-11 flex-none items-center justify-center rounded-xl font-mono text-[11px] font-semibold text-blue-text">
+        <span className="glass flex h-11 w-11 flex-none items-center justify-center rounded-xl text-label font-semibold text-blue-text">
           ICOI
         </span>
       ) : (
@@ -87,9 +87,8 @@ export function Sponsor() {
           className="glass h-11 w-11 flex-none rounded-xl object-contain p-1.5"
         />
       )}
-      <p className="max-w-[220px] text-[13px] leading-[1.5] text-prose">
-The <b className="font-semibold text-ink">Islamic Center of Irvine</b>, a nonprofit mosque and
-        community center in Irvine.
+      <p className="max-w-[220px] text-label leading-[1.5] text-prose">
+        The Islamic Center of Irvine
       </p>
     </div>
   );

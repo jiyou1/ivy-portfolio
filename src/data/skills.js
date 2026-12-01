@@ -1,4 +1,5 @@
 export const SKILLS = {
-  design: ["UI/UX DESIGN", "DESIGN SYSTEMS", "PROTOTYPING", "USER RESEARCH"],
-  engineering: ["REACT", "TYPESCRIPT", "HTML/CSS", "TAILWIND CSS", "GIT"],
+  design: ["Figma", "FigJam", "Wireframing", "Prototyping", "Design Systems", "Interaction Design"],
+  research: ["Surveys", "User Interviews", "Stakeholder Interviews", "Affinity Mapping", "Usability Testing"],
+  frontend: ["HTML", "CSS", "JavaScript", "React", "Tailwind CSS"],
 };

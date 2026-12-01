@@ -23,10 +23,10 @@ export default function Playground() {
         </motion.span>{" "}
         PLAYGROUND
       </p>
-      <h1 className="mt-4 font-display text-[clamp(2.5rem,8vw,5rem)] italic leading-[1.05]">
+      <h1 className="mt-4 font-display text-[clamp(2.5rem,8vw,5rem)] leading-[1.05]">
         coming soon
       </h1>
-      <p className="mt-4 max-w-md text-[15px] leading-[1.6] text-white/70">
+      <p className="mt-4 max-w-md text-label leading-[1.6] text-white/70">
         A corner for experiments, motion studies, and half-built ideas. Check back soon.
       </p>
       <Link

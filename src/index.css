@@ -1,17 +1,42 @@
 @import "tailwindcss";
 /* self-hosted Google Fonts (latin + latin-ext), downloaded from fonts.gstatic.com */
 @import "./fonts.css";
+@import "@fontsource-variable/inter";
 
 @theme {
-  --color-bg: #f8fafe;
-  --color-ink: #0b0e14;
-  --color-blue: #0a85ff;
-  --color-blue-text: #0a6fe0;
-  --color-grayt: #5e687a;
+  /* core palette in OKLCH (converted 1:1 from the Figma "Resume / Linked In
+     Header" frames: #FDFBF9, #010110, #70707D, rgba(1,1,16,.12)) */
+  --color-bg: oklch(98.91% 0.0034 67.78);
+  --color-ink: oklch(9.12% 0.0458 272.64);
+  /* legacy accent slots: the bright blues are retired, both resolve to ink
+     (LatteLearn and RoomieTask override these with their own case palettes) */
+  --color-blue: oklch(9.12% 0.0458 272.64);
+  --color-blue-text: oklch(9.12% 0.0458 272.64);
+  /* darkened one step from the Figma #70707D so it holds 4.5:1 over every
+     mesh tint, not just the paper (the spec's "darken if under 4.5:1") */
+  --color-grayt: oklch(47.55% 0.0192 285);
+  --color-rule: oklch(9.12% 0.0458 272.64 / 0.12);
+  /* identity blue (the asterisk mark) */
+  --color-brand: #0a85ff;
+  /* motion: strong custom curves (built-in easings are too weak) */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  /* vibrant pops, sampled from the textured sticker files */
+  --color-accent: #d05aa3;
+  --color-pop-coral: #ef7a5b;
+  --color-pop-amber: #e79e4e;
+  --color-pop-magenta: #d05aa3;
+  --color-pop-periwinkle: #6a77d9;
+  --color-pop-blue: #5c8ddc;
+  --color-pop-violet: #9f60c1;
   --color-imgbg: #ecf1fa;
-  --color-holo-cyan: #8cdeff;
-  --color-holo-violet: #b89eff;
-  --color-holo-pink: #ffb8eb;
+  /* mesh gradient blob colors, read from the LinkedIn Header's exported SVG */
+  --color-mesh-peach: oklch(90.5% 0.0555 50.98);
+  --color-mesh-butter: oklch(95.73% 0.0531 89.49);
+  --color-mesh-sky: oklch(90.95% 0.0354 246.9);
+  --color-mesh-lavender: oklch(91.67% 0.0345 298.51);
+  --color-mesh-lavender-2: oklch(88.46% 0.0472 297.54);
+  --color-mesh-pink: oklch(88.03% 0.0595 355.63);
 
   /* ICOI case study tokens (icoi-case-study-DESIGN.md §1) */
   --color-stroke: #e2e9f5;
@@ -19,27 +44,32 @@
   --color-legal: #3a4252;
   --color-prose: #2a3140;
   /* status ramp: text / border / fill per status */
-  --color-st-good: #0a9b5b;
+  /* status text stops darkened one step on their own hue for 4.5:1 on their
+     -fill tints (fills and borders unchanged) */
+  --color-st-good: #067a47;
   --color-st-good-border: #bfe7d4;
   --color-st-good-fill: #edfaf3;
-  --color-st-info: #0a6fe0;
+  --color-st-info: #0a63c9;
   --color-st-info-border: #bfdffb;
   --color-st-info-fill: #edf6ff;
-  --color-st-warn: #c77400;
+  --color-st-warn: #9a5b00;
   --color-st-warn-border: #f2ddbb;
   --color-st-warn-fill: #fdf6e9;
   --color-st-bad: #c23a3a;
   --color-st-bad-border: #f1c9c9;
   --color-st-bad-fill: #fdf0f0;
-  --color-st-hon: #7a5ad6;
+  --color-st-hon: #6847c5;
   --color-st-hon-border: #ded2fb;
   --color-st-hon-fill: #f5f1fe;
 
-  --font-sans: "Inter", system-ui, sans-serif;
-  --font-instrument: "Instrument Serif", Georgia, serif;
-  --font-bricolage: "Bricolage Grotesque", system-ui, sans-serif;
+  /* standard type scale: 14 caption, 16 label + body, 20 lead + h3, 24 card title, 32/48 h2, 48-96 h1 */
+  --text-caption: 14px;
+  --text-label: 16px;
+  --text-body: 16px;
+
+  --font-sans: "Inter Variable", "Inter", system-ui, sans-serif;
   --font-mono: "Spline Sans Mono", ui-monospace, monospace;
-  --font-display: "DM Serif Display", Georgia, serif;
+  --font-display: "Host Grotesk", system-ui, sans-serif;
   --font-hand: "Caveat", cursive;
 }
 
@@ -54,18 +84,25 @@ body {
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
+  font-kerning: normal;
+  /* safe area: content clears notches and rounded corners */
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
 }
 
 ::selection {
-  background: rgba(10, 133, 255, 0.18);
+  background: rgba(1, 1, 16, 0.12);
 }
 
-/* Headings set in Bricolage Grotesque; body stays Inter. In @layer base so
-   headings carrying their own font-* utility (font-instrument, font-display,
-   etc.) still override this. */
+/* Headings set in Host Grotesk Regular with the Figma frames' -3% tracking;
+   body stays Inter. In @layer base so a heading carrying its own font-*
+   utility still overrides this. */
 @layer base {
   h1, h2, h3, h4 {
-    font-family: var(--font-bricolage);
+    font-family: var(--font-display);
+    letter-spacing: -0.03em;
+    /* no widows/orphans in headings */
+    text-wrap: balance;
   }
 }
 
@@ -83,20 +120,95 @@ body {
   pointer-events: none;
 }
 
-/* blinking caret for the headline name typewriter */
-@keyframes caret-blink {
-  0%, 49% { opacity: 1; }
-  50%, 99% { opacity: 0; }
-}
-.caret-blink {
-  animation: caret-blink 1s steps(1, end) infinite;
-}
-@media (prefers-reduced-motion: reduce) {
-  .caret-blink { animation: none; }
+/* fixed full-page film grain: above the mesh and stars, below content.
+   Grayscale, high-frequency, blended with multiply so it reads as paper
+   tooth (the same grain as the stickers) without tinting text */
+.grain {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.22;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.5  0 0 0 0 0.5  0 0 0 0 0.5  0.9 0.9 0.9 0 -0.75'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
 :focus-visible {
-  outline: 2px solid var(--color-blue);
+  outline: 2px solid var(--color-ink);
   outline-offset: 3px;
-  border-radius: 6px;
+}
+
+/* anchor jumps and keyboard focus land clear of the fixed nav */
+html {
+  scroll-padding-top: 112px;
+}
+
+/* project cards: visible hover — deeper shadow and a crisper edge
+   (lives here because .glass is unlayered and would beat a utility) */
+.card-hover {
+  transition: box-shadow 300ms ease, border-color 300ms ease;
+}
+.card-hover:hover {
+  box-shadow: 0 24px 60px rgba(1, 1, 16, 0.16);
+  border-color: #fff;
+}
+
+
+/* ---------- motion ---------- */
+
+/* kinetic type on load: each line rises out of a mask, ease-out, staggered */
+.reveal-mask { display: block; overflow: hidden; padding-bottom: 0.16em; margin-bottom: -0.16em; }
+.reveal-line {
+  display: block;
+  transform: translateY(110%);
+  animation: reveal-up 800ms var(--ease-out) forwards;
+}
+@keyframes reveal-up { to { transform: translateY(0); } }
+
+/* details settle after the headline: short rise + fade, staggered 60ms */
+.settle {
+  opacity: 0;
+  transform: translateY(8px);
+  animation: settle-in 500ms var(--ease-out) forwards;
+}
+@keyframes settle-in { to { opacity: 1; transform: translateY(0); } }
+
+/* color through a mask: ink wipes to the identity blue, left to right */
+.wipe-blue {
+  background-image: linear-gradient(90deg, var(--color-brand) 0 50%, color-mix(in oklab, var(--color-ink) 60%, transparent) 50% 100%);
+  background-size: 200% 100%;
+  background-position: 100% 0;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: wipe-blue 700ms var(--ease-out) 900ms forwards;
+}
+@keyframes wipe-blue { to { background-position: 0 0; } }
+
+/* press feedback for every pressable thing */
+.press {
+  transition: transform 160ms var(--ease-out), translate 200ms var(--ease-out), box-shadow 200ms var(--ease-out),
+    border-color 200ms var(--ease-out), background-color 200ms var(--ease-out);
+}
+.press:active { transform: scale(0.97); }
+
+/* logo: a little depth under the mark */
+.logo-depth { filter: drop-shadow(0 1px 0 #0668c9) drop-shadow(0 4px 8px rgba(10, 133, 255, 0.35)); }
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal-line, .settle { animation: none; transform: none; opacity: 1; }
+  .wipe-blue { animation: none; background-position: 0 0; }
+}
+
+/* "View my Work": the hover is a color change (ink to deep blue); the only
+   motion is the down arrow, dipping toward the work below. */
+@media (hover: hover) and (pointer: fine) {
+  .view-work:hover { background-color: var(--color-st-info); }
+  .view-work:hover svg { animation: arrow-dip 900ms var(--ease-in-out) infinite; }
+}
+@keyframes arrow-dip {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(3px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .view-work:hover svg { animation: none; }
 }

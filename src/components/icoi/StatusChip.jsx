@@ -26,7 +26,7 @@ export default function StatusChip({ status, children }) {
     : GRAY;
   return (
     <span
-      className="inline-block rounded-md border font-mono text-[11px] font-semibold uppercase tracking-[0.08em]"
+      className="inline-block rounded-md border font-mono text-[12px] font-semibold uppercase tracking-[0.08em]"
       style={{
         ...colors,
         padding: "3px 10px",

@@ -82,13 +82,23 @@ function TaskRow({ children, start, onDone }) {
 export function FocusEmbed({ className = "", bare = false }) {
   const boxRef = useRef(null);
   const [scale, setScale] = useState(0);
+  // below md the mock's controls scale down to <10px tap targets, so the whole
+  // embed goes inert there (no focus, no taps on controls a thumb can't hit)
+  const [small, setSmall] = useState(false);
 
   useEffect(() => {
     const el = boxRef.current;
     if (!el) return;
     const ro = new ResizeObserver(([e]) => setScale(e.contentRect.width / 1440));
     ro.observe(el);
-    return () => ro.disconnect();
+    const mq = window.matchMedia("(max-width: 767px)");
+    const onMq = () => setSmall(mq.matches);
+    onMq();
+    mq.addEventListener("change", onMq);
+    return () => {
+      ro.disconnect();
+      mq.removeEventListener("change", onMq);
+    };
   }, []);
 
   return (
@@ -103,7 +113,10 @@ export function FocusEmbed({ className = "", bare = false }) {
       style={{ aspectRatio: "1440 / 1024" }}
     >
       {scale > 0 && (
-        <div style={{ width: 1440, height: 1024, transform: `scale(${scale})`, transformOrigin: "top left" }}>
+        <div
+          inert={small ? "" : undefined}
+          style={{ width: 1440, height: 1024, transform: `scale(${scale})`, transformOrigin: "top left" }}
+        >
           <FocusScreen />
         </div>
       )}
@@ -158,6 +171,7 @@ export default function FocusScreen() {
         @keyframes ll-marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
         .ll-marquee { animation: ll-marquee 12s linear infinite; }
         .ll-marquee:hover { animation-play-state: paused; }
+        @media (prefers-reduced-motion: reduce) { .ll-marquee { animation: none; } }
       `}</style>
 
       {/* backdrop — two stacked copies, as in the frame (counter strip shows below) */}

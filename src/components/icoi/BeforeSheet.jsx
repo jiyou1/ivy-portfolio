@@ -129,7 +129,7 @@ function PostIt({ hue, tilt, title, body }) {
         style={{ borderRightColor: `var(${border})` }}
       />
       <span
-        className="mb-1 block font-mono text-[10px] font-semibold uppercase tracking-[0.1em]"
+        className="mb-1 block text-[13px] font-semibold"
         style={{ color: `var(${text})` }}
       >
         {title}
@@ -148,10 +148,10 @@ export default function BeforeSheet() {
         {/* the sheet */}
         <div className="min-w-0 flex-1 overflow-hidden rounded-2xl border border-stroke bg-white">
           <div className="flex items-center justify-between gap-3 border-b border-stroke bg-imgbg px-4 py-3">
-            <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-grayt">
+            <span className="text-[13px] font-medium text-grayt">
               Membership tracker, as received
             </span>
-            <span className="font-mono text-[11px] text-grayt">500+ rows · slice shown</span>
+            <span className="text-[13px] text-grayt">500+ rows · slice shown</span>
           </div>
 
           <div className="overflow-x-auto">
@@ -194,7 +194,7 @@ export default function BeforeSheet() {
                             (!hue ? "text-prose " : "")
                           }
                         >
-                          {val === "" ? <span className="opacity-40">–</span> : val}
+                          {val === "" ? <span className="text-grayt">–</span> : val}
                         </td>
                       );
                     })}
@@ -214,9 +214,7 @@ export default function BeforeSheet() {
       </div>
 
       <figcaption className="mt-4 max-w-[760px] text-[13px] leading-[1.5] text-grayt">
-        The membership tracker as we received it, data recreated for privacy. The notes mark what a
-        person had to catch by eye on every one of 500+ rows. That is the reason status had to become
-        a computed fact, not a typed one.
+        Someone had to catch all of this by eye, on 500+ rows.
       </figcaption>
     </figure>
   );

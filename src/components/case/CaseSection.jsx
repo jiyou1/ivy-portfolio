@@ -6,7 +6,7 @@
 
 export function Eyebrow({ n, icon: Icon, children }) {
   return (
-    <span className="inline-flex items-center gap-2 font-mono text-[12px] uppercase tracking-[0.14em] text-blue-text">
+    <span className="inline-flex items-center gap-2 text-label font-semibold uppercase tracking-[-0.02em] text-blue-text">
       {Icon && <Icon width={14} height={14} strokeWidth={2} aria-hidden />}
       {n && <span>{n}</span>}
       {children}
@@ -15,13 +15,13 @@ export function Eyebrow({ n, icon: Icon, children }) {
 }
 
 export const H2 = ({ children, ...rest }) => (
-  <h2 className="mb-4 mt-4 max-w-[760px] text-[28px] font-extrabold leading-tight tracking-[-0.02em]" {...rest}>
+  <h2 className="mb-4 mt-4 max-w-[760px] text-[28px] font-normal leading-tight tracking-[-0.03em]" {...rest}>
     {children}
   </h2>
 );
 
 export const P = ({ children }) => (
-  <p className="mb-4 max-w-[760px] text-[17px] leading-[1.65] text-prose">{children}</p>
+  <p className="mb-4 max-w-[65ch] text-body leading-[1.6] text-prose">{children}</p>
 );
 
 export default function CaseSection({ id, n, icon, eyebrow, heading, body = [], children }) {

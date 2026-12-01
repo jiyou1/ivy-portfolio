@@ -81,12 +81,12 @@ export default function DesignathonCaseStudy() {
           never slides under the numerals. */}
       <div className="min-[880px]:pl-[256px]">
         <nav className="mx-auto max-w-[1080px] px-8 pt-8">
-          <Link to="/" className="font-mono text-[13px] text-grayt transition-colors hover:text-ink">
+          <Link to="/" className="text-[13px] text-grayt transition-colors hover:text-ink">
             ← back to home page
           </Link>
         </nav>
 
-        <main className="mx-auto max-w-[1080px] px-8">
+        <main id="main" className="mx-auto max-w-[1080px] px-8">
           <CaseHero {...HERO} />
 
           {/* ================= 01 CONTEXT ================= */}
@@ -142,7 +142,7 @@ export default function DesignathonCaseStudy() {
                 tabCols="lg:grid-cols-4"
               />
             </div>
-            <p className="mt-12 font-mono text-[12px] leading-[1.6] text-grayt">
+            <p className="mt-12 text-[13px] leading-[1.6] text-grayt">
               {SHIPPED_SECTION.credit}{" "}
               <a
                 href={SHIPPED_SECTION.link.href}
@@ -164,7 +164,7 @@ export default function DesignathonCaseStudy() {
         <footer className="mx-auto max-w-[1080px] px-8 pb-16 pt-24">
           <div className="h-px bg-stroke" />
           <SeeNext current="designathon" />
-          <p className="pt-10 font-mono text-[12px] text-grayt">
+          <p className="pt-10 text-[13px] text-grayt">
             <a href="/#projects" className="text-blue-text">← back to all work</a>
           </p>
         </footer>
