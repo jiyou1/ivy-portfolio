@@ -82,6 +82,11 @@ function Polaroids() {
   );
 }
 
+const SKILL_CHIP_COLORS = {
+  Design: "border-[#ebc6db] bg-[#fcecf4] text-[#822057] hover:border-[#cb78a5] hover:bg-[#f9deec]",
+  Research: "border-[#c4dcf5] bg-[#eaf4ff] text-[#214f86] hover:border-[#7eacdc] hover:bg-[#dcebfd]",
+  Frontend: "border-[#bedfce] bg-[#e9f7ef] text-[#215b43] hover:border-[#79ad93] hover:bg-[#d9f0e3]",
+};
 
 /* Two columns from the top of the section: eyebrow, statement, copy and
    skills on the shared left edge; the photo stack sits beside the headline on
@@ -109,9 +114,9 @@ export default function About() {
                       <li key={label} className="max-w-full">
                         <a
                           href="#projects"
-                          className="press inline-flex min-h-11 items-center gap-2 rounded-full border border-rule bg-white px-3.5 py-2 text-caption text-ink hover:border-ink"
+                          className={`press inline-flex min-h-11 items-center gap-2 rounded-full border px-3.5 py-2 text-caption ${SKILL_CHIP_COLORS[group]}`}
                         >
-                          <Icon aria-hidden="true" width={16} height={16} className="shrink-0 text-grayt" />
+                          <Icon aria-hidden="true" width={16} height={16} className="shrink-0" />
                           {label}
                         </a>
                       </li>
